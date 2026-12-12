@@ -6,26 +6,26 @@ import { Button } from "@/components/primitives/Button";
 
 export function Contact() {
   return (
-    <section id="contact" className="bg-base text-primary">
+    <section id="contact" aria-labelledby="contact-heading" className="bg-base text-primary">
       <Container className="py-24 md:py-40">
         <RevealOnScroll x={-30} duration={0.6} className="flex items-center gap-3 md:gap-4 lg:gap-5 mb-10 md:mb-14">
           <Numeral n={5} boxed />
-          <span className="group relative inline-block cursor-default text-xs uppercase tracking-widest text-tertiary transition-[transform,color] duration-300 pointer-fine:hover:translate-x-[3px] pointer-fine:hover:text-primary">
+          <h2 id="contact-heading" className="group relative inline-block cursor-default text-xs uppercase tracking-widest text-tertiary transition-[transform,color] duration-300 pointer-fine:hover:translate-x-[3px] pointer-fine:hover:text-primary">
             Contact
             <span
               aria-hidden="true"
               className="absolute left-0 -bottom-1 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-300 pointer-fine:group-hover:scale-x-100"
             />
-          </span>
+          </h2>
         </RevealOnScroll>
 
-        <h2 className="font-black uppercase leading-[0.86] tracking-tight text-[13vw] sm:text-7xl md:text-8xl lg:text-9xl balance max-w-5xl">
+        <p className="font-black uppercase leading-[0.86] tracking-tight text-[13vw] sm:text-7xl md:text-8xl lg:text-9xl balance max-w-5xl">
           <RevealOnScroll as="span" delay={0.1} duration={0.6} y={30} className="group relative inline-block cursor-default">
             <span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] pointer-fine:group-hover:translate-x-[4px]">
               Let&rsquo;s Build
             </span>
             <span className="absolute left-0 bottom-[6%] h-[3px] w-20 origin-left scale-x-0 bg-accent opacity-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] pointer-fine:group-hover:scale-x-100 pointer-fine:group-hover:opacity-100" />
-          </RevealOnScroll>
+          </RevealOnScroll>{" "}
           <br />
           <RevealOnScroll as="span" delay={0.2} duration={0.6} y={30} className="group relative inline-block cursor-default">
             <span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] pointer-fine:group-hover:translate-x-[4px]">
@@ -33,7 +33,7 @@ export function Contact() {
             </span>
             <span className="absolute left-0 bottom-[6%] h-[3px] w-20 origin-left scale-x-0 bg-accent opacity-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] pointer-fine:group-hover:scale-x-100 pointer-fine:group-hover:opacity-100" />
           </RevealOnScroll>
-        </h2>
+        </p>
 
         <RevealOnScroll delay={0.34} className="mt-8 max-w-lg">
           <p className="text-sm md:text-base text-secondary leading-relaxed">

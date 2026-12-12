@@ -10,12 +10,12 @@ export function About() {
   const [mainStatement, ...supporting] = about.paragraphs;
 
   return (
-    <section id="about" className="border-y border-subtle bg-elevated text-primary">
+    <section id="about" aria-labelledby="about-heading" className="border-y border-subtle bg-elevated text-primary">
       <Container className="py-20 md:py-32">
         <div className="grid grid-cols-12 gap-x-6">
           <RevealOnScroll x={-30} duration={0.6} className="col-span-12 md:col-span-3">
             <Numeral n={2} boxed />
-            <h2 className="group relative mt-3 md:mt-4 lg:mt-5 inline-block cursor-default text-xs uppercase tracking-widest text-tertiary transition-[transform,color] duration-300 pointer-fine:hover:translate-x-[3px] pointer-fine:hover:text-primary">
+            <h2 id="about-heading" className="group relative mt-3 md:mt-4 lg:mt-5 inline-block cursor-default text-xs uppercase tracking-widest text-tertiary transition-[transform,color] duration-300 pointer-fine:hover:translate-x-[3px] pointer-fine:hover:text-primary">
               About
               <span
                 aria-hidden="true"

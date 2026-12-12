@@ -140,6 +140,7 @@ export function Hero() {
   return (
     <section
       id="main"
+      aria-labelledby="hero-heading"
       onPointerMove={depth.onPointerMove}
       onPointerLeave={depth.onPointerLeave}
       // Full viewport less the sticky nav (h-16 / md:h-20), so the whole
@@ -210,16 +211,17 @@ export function Hero() {
             the frame by 170px+ at desktop sizes. */}
         <div className="flex items-end text-[clamp(2.5rem,20vw,20rem)] md:text-[clamp(2.75rem,16vw,15rem)]">
           <motion.h1
+            id="hero-heading"
             style={{ x: typeX, y: typeY }}
             className="shrink-0 font-black uppercase leading-[0.85] tracking-[-0.03em] text-primary"
           >
-            <span className="sr-only">{identity.name}</span>
+            <span className="sr-only">{identity.name}</span>{" "}
             <span aria-hidden="true" className="block">
               <HeroNameLine
                 text={firstName.toUpperCase()}
                 delay={HERO.firstName.delay}
                 duration={HERO.firstName.duration}
-              />
+              />{" "}
               <HeroNameLine
                 text={lastName.toUpperCase()}
                 delay={HERO.lastName.delay}

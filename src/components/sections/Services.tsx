@@ -8,12 +8,12 @@ import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
 
 export function Services() {
   return (
-    <section id="services" className="bg-base text-primary">
+    <section id="services" aria-labelledby="services-heading" className="bg-base text-primary">
       <Container className="py-20 md:py-32">
         <div className="grid grid-cols-12 gap-x-6 mb-14 md:mb-20">
           <RevealOnScroll x={-30} duration={0.6} className="col-span-12 md:col-span-3">
             <Numeral n={3} boxed />
-            <h2 className="group relative mt-3 md:mt-4 lg:mt-5 inline-block cursor-default text-xs uppercase tracking-widest text-tertiary transition-[transform,color] duration-200 pointer-fine:hover:translate-x-[3px] pointer-fine:hover:text-primary">
+            <h2 id="services-heading" className="group relative mt-3 md:mt-4 lg:mt-5 inline-block cursor-default text-xs uppercase tracking-widest text-tertiary transition-[transform,color] duration-200 pointer-fine:hover:translate-x-[3px] pointer-fine:hover:text-primary">
               Services
               <span
                 aria-hidden="true"
