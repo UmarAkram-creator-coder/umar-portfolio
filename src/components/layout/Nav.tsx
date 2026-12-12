@@ -129,44 +129,48 @@ export function Nav() {
         </div>
       </Container>
 
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            id="mobile-menu"
-            aria-label="Mobile"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.15 }}
-            className="md:hidden border-t border-subtle bg-elevated text-primary"
-          >
-            <Container className="flex flex-col py-2">
-              {links.map((l, i) => (
-                <a
-                  key={l.href}
-                  ref={i === 0 ? firstLinkRef : undefined}
-                  href={l.href}
-                  onClick={() => {
-                    // Let the browser move focus to the link target as it
-                    // normally would, rather than snapping back to the hamburger.
-                    trap.skipRestore();
-                    setOpen(false);
-                  }}
-                  className={`text-base font-medium uppercase tracking-wide py-4 border-b border-subtle last:border-none ${
-                    active === l.href ? "text-accent" : "text-secondary"
-                  }`}
-                >
-                  {l.label}
-                </a>
-              ))}
-              <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-secondary py-4">
-                <span className="status-dot" aria-hidden="true" />
-                {hero.availability}
-              </span>
-            </Container>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+      {/* The hamburger's aria-controls needs a target that exists in both
+          states. AnimatePresence unmounts the menu when closed, so the id
+          lives on this always-present wrapper and the menu mounts inside it. */}
+      <div id="mobile-menu" className="md:hidden">
+        <AnimatePresence>
+          {open && (
+            <motion.nav
+              aria-label="Mobile"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.15 }}
+              className="md:hidden border-t border-subtle bg-elevated text-primary"
+            >
+              <Container className="flex flex-col py-2">
+                {links.map((l, i) => (
+                  <a
+                    key={l.href}
+                    ref={i === 0 ? firstLinkRef : undefined}
+                    href={l.href}
+                    onClick={() => {
+                      // Let the browser move focus to the link target as it
+                      // normally would, rather than snapping back to the hamburger.
+                      trap.skipRestore();
+                      setOpen(false);
+                    }}
+                    className={`text-base font-medium uppercase tracking-wide py-4 border-b border-subtle last:border-none ${
+                      active === l.href ? "text-accent" : "text-secondary"
+                    }`}
+                  >
+                    {l.label}
+                  </a>
+                ))}
+                <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-secondary py-4">
+                  <span className="status-dot" aria-hidden="true" />
+                  {hero.availability}
+                </span>
+              </Container>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </div>
     </motion.header>
   );
 }
