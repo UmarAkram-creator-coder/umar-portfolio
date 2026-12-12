@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { m, useInView } from "framer-motion";
 import { Project } from "@/lib/content";
@@ -33,41 +33,16 @@ export function ProjectCard({
       : "text-6xl md:text-8xl";
   const titleSize = featured ? "text-3xl md:text-5xl" : index === 1 ? "text-xl md:text-3xl" : "text-2xl md:text-4xl";
 
-  // The image reveal previously relied solely on whileInView's own
-  // IntersectionObserver callback — if that callback doesn't fire (this
-  // happened for real, reproducibly, for the hero name earlier in this
-  // project), clip-path stays at its initial fully-clipped state forever,
-  // rendering as an empty box in the image plate's background color.
-  // useInView here is the same detection mechanism, but the scroll/resize
-  // listener below is a genuinely independent, geometry-based redundant
-  // trigger: it only fires once the button is actually near the viewport
-  // (checked directly via getBoundingClientRect, not an async callback), so
-  // it can't fire prematurely for a user who hasn't scrolled there yet, but
-  // it guarantees the image can never stay stuck invisible.
+  // One detector: IntersectionObserver via useInView. It used to share the job
+  // with a hand-rolled scroll/resize fallback, added after a whileInView reveal
+  // elsewhere failed to fire. The way that fails is a target that is fully
+  // clipped at the start (see the About fix: Chromium never reports a target
+  // clipped to nothing as visible). The element observed here is the image
+  // button, which is never clipped. The fallback also fired 200px before the
+  // card reached the screen, so the wipe used to play partly off-screen; it
+  // now starts just inside the viewport, in step with the card's own reveal.
   const imageRef = useRef<HTMLButtonElement>(null);
-  const inViewDetected = useInView(imageRef, { once: true, margin: "-80px" });
-  const [inViewFallback, setInViewFallback] = useState(false);
-
-  useEffect(() => {
-    if (inViewDetected || inViewFallback) return;
-    function checkPosition() {
-      const el = imageRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight + 200 && rect.bottom > -200) {
-        setInViewFallback(true);
-      }
-    }
-    checkPosition();
-    window.addEventListener("scroll", checkPosition, { passive: true });
-    window.addEventListener("resize", checkPosition, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", checkPosition);
-      window.removeEventListener("resize", checkPosition);
-    };
-  }, [inViewDetected, inViewFallback]);
-
-  const showImage = inViewDetected || inViewFallback;
+  const showImage = useInView(imageRef, { once: true, margin: "-80px" });
 
   return (
     <RevealOnScroll delay={cardDelay} duration={0.6} y={30}>
