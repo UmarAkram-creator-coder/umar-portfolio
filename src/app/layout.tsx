@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import "./globals.css";
-import { identity, hero } from "@/lib/content";
+import { identity, hero, site, skills, social } from "@/lib/content";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 
 // Runs synchronously while the browser parses <head>, before <body> exists,
@@ -20,18 +20,21 @@ const archivo = Archivo({
   display: "swap",
 });
 
-const siteUrl = "https://umarakram.dev";
 const title = `${identity.name} — ${identity.role}`;
 const description = hero.supporting;
 
+// The share image comes from app/opengraph-image.tsx and the touch icon from
+// app/apple-icon.tsx — Next adds their tags automatically, resolved against
+// metadataBase.
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(site.url),
   title,
   description,
+  alternates: { canonical: "/" },
   openGraph: {
     title,
     description,
-    url: siteUrl,
+    url: site.url,
     siteName: identity.name,
     type: "website",
   },
@@ -40,9 +43,21 @@ export const metadata: Metadata = {
     title,
     description,
   },
-  icons: {
-    icon: "/favicon.ico",
-  },
+};
+
+// Structured data so search engines can identify the page as one person's
+// portfolio. Only GitHub goes in sameAs: the other social links in content.ts
+// are invite/share links with tracking parameters, not canonical profile URLs.
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: identity.name,
+  url: site.url,
+  jobTitle: identity.role,
+  description,
+  address: { "@type": "PostalAddress", addressLocality: "Kharian", addressCountry: "PK" },
+  knowsAbout: skills,
+  sameAs: social.filter((s) => s.label === "GitHub").map((s) => s.href),
 };
 
 export default function RootLayout({
@@ -52,6 +67,11 @@ export default function RootLayout({
     <html lang="en" className={archivo.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          type="application/ld+json"
+          // Escaping "<" keeps any content string from closing the script tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
+        />
       </head>
       <body className="font-display antialiased bg-base text-primary">
         <a

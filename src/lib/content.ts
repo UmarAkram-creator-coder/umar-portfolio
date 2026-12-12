@@ -2,6 +2,13 @@
 // Everything here is exactly what Umar provided in the Phase 0 handoff — nothing invented.
 // Fields he hasn't provided yet are simply absent, not filled with placeholder copy.
 
+// The one place the production URL lives. metadataBase, the share image,
+// robots.txt, sitemap.xml, the manifest and the JSON-LD all read it, so a
+// domain change is a one-line edit. UNCONFIRMED — awaiting the real domain.
+export const site = {
+  url: "https://umarakram.dev",
+};
+
 export const identity = {
   name: "Umar Akram",
   role: "Frontend Developer & UI/UX Designer",
