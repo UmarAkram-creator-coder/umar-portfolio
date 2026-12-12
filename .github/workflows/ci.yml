@@ -1,0 +1,41 @@
+# Runs on every push and pull request: lint, typecheck, production build.
+# A red check here means the change would not deploy cleanly.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# A newer push to the same branch cancels the run it supersedes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          # Next 16 needs >= 20.9; 24 is the current LTS and matches local dev.
+          node-version: 24
+          cache: npm
+
+      # Installs exactly what package-lock.json pins; fails if it is out of sync.
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # next-env.d.ts and the route types are generated (and gitignored), so
+      # create them before checking types against them.
+      - name: Typecheck
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
