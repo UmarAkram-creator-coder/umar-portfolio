@@ -117,8 +117,8 @@ export function ProjectCard({
           style={{ aspectRatio: `${project.imageWidth} / ${project.imageHeight}` }}
         >
           <motion.div
-            initial={{ clipPath: "inset(0 100% 0 0)", scale: 1.04 }}
-            animate={showImage ? { clipPath: "inset(0 0% 0 0)", scale: 1 } : undefined}
+            initial={{ scale: 1.04 }}
+            animate={showImage ? { scale: 1 } : undefined}
             transition={{ duration: 1, delay: cardDelay + 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0"
           >
@@ -134,6 +134,17 @@ export function ProjectCard({
               />
             </div>
           </motion.div>
+          {/* The left-to-right wipe, done with a transform instead of an
+              animated clip-path (which repaints every frame): a cover in the
+              plate's own colour, pinned to the right edge, shrinks to nothing
+              and uncovers the image from the left. */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ scaleX: 1 }}
+            animate={showImage ? { scaleX: 0 } : undefined}
+            transition={{ duration: 1, delay: cardDelay + 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 origin-right bg-base"
+          />
           <span
             aria-hidden="true"
             className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wide bg-elevated border border-subtle text-primary px-2 py-1 opacity-0 translate-y-1 transition-[opacity,transform] duration-300 pointer-fine:group-hover:opacity-100 pointer-fine:group-hover:translate-y-0"

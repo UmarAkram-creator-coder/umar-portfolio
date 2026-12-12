@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { about, identity, hero } from "@/lib/content";
 import { Container } from "@/components/primitives/Container";
 import { Numeral } from "@/components/primitives/Numeral";
@@ -36,15 +33,14 @@ export function About() {
 
           <div className="col-span-12 md:col-span-8 md:col-start-5 mt-10 md:mt-0">
             {mainStatement && (
-              <motion.p
-                initial={{ opacity: 0, y: 30, filter: "blur(4px)", clipPath: "inset(0 0 100% 0)" }}
-                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)", clipPath: "inset(0 0 0% 0)" }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                className="text-3xl md:text-5xl font-medium leading-[1.1] balance mb-10 text-primary"
-              >
-                {mainStatement}
-              </motion.p>
+              // Rise + fade only. The old blur() and clip-path animation made
+              // the browser repaint this large text block on every frame;
+              // transform and opacity are handled by the compositor instead.
+              <RevealOnScroll delay={0.1} duration={0.6} y={30}>
+                <p className="text-3xl md:text-5xl font-medium leading-[1.1] balance mb-10 text-primary">
+                  {mainStatement}
+                </p>
+              </RevealOnScroll>
             )}
             {supporting.map((p, i) => (
               <RevealOnScroll key={i} delay={0.2 + i * 0.1} duration={0.6} y={30}>
