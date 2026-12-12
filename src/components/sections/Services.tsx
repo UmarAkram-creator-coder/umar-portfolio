@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { services } from "@/lib/content";
 import { Container } from "@/components/primitives/Container";
 import { Numeral } from "@/components/primitives/Numeral";
@@ -41,7 +41,7 @@ export function Services() {
                 key={s.name}
                 className="group relative grid grid-cols-12 gap-x-6 items-baseline py-7 md:py-9 border-b border-subtle transition-[transform,color,border-color,background-color] duration-200 ease-out hover:border-accent pointer-fine:hover:bg-elevated pointer-fine:hover:translate-x-[8px]"
               >
-                <motion.span
+                <m.span
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: "-80px" }}
@@ -51,8 +51,8 @@ export function Services() {
                   <span className="tabular text-sm text-accent transition-[color,transform] duration-[400ms] pointer-fine:group-hover:text-accent-hover">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                </motion.span>
-                <motion.h3
+                </m.span>
+                <m.h3
                   initial={{ opacity: 0, x: -10 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: "-80px" }}
@@ -66,8 +66,8 @@ export function Services() {
                       className="absolute left-0 -bottom-1 h-[3px] w-10 origin-left scale-x-0 bg-accent opacity-0 transition-[transform,opacity] duration-500 delay-[30ms] ease-[cubic-bezier(0.4,0,0.2,1)] pointer-fine:group-hover:scale-x-100 pointer-fine:group-hover:opacity-100"
                     />
                   </span>
-                </motion.h3>
-                <motion.p
+                </m.h3>
+                <m.p
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
                   viewport={{ once: true, margin: "-80px" }}
@@ -77,7 +77,7 @@ export function Services() {
                   <span className="inline-block text-sm leading-relaxed text-secondary transition-colors duration-200 group-hover:text-primary">
                     {s.description}
                   </span>
-                </motion.p>
+                </m.p>
                 <span
                   aria-hidden="true"
                   className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 translate-x-[-4px] text-accent opacity-0 transition-[opacity,transform] duration-300 pointer-fine:group-hover:opacity-100 pointer-fine:group-hover:translate-x-0"

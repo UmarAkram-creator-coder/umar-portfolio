@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useInView } from "framer-motion";
+import { m, useInView } from "framer-motion";
 import { Project } from "@/lib/content";
 import { Numeral } from "@/components/primitives/Numeral";
 import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
@@ -116,7 +116,7 @@ export function ProjectCard({
           }`}
           style={{ aspectRatio: `${project.imageWidth} / ${project.imageHeight}` }}
         >
-          <motion.div
+          <m.div
             initial={{ scale: 1.04 }}
             animate={showImage ? { scale: 1 } : undefined}
             transition={{ duration: 1, delay: cardDelay + 0.15, ease: [0.22, 1, 0.36, 1] }}
@@ -133,12 +133,12 @@ export function ProjectCard({
                 className="object-contain"
               />
             </div>
-          </motion.div>
+          </m.div>
           {/* The left-to-right wipe, done with a transform instead of an
               animated clip-path (which repaints every frame): a cover in the
               plate's own colour, pinned to the right edge, shrinks to nothing
               and uncovers the image from the left. */}
-          <motion.div
+          <m.div
             aria-hidden="true"
             initial={{ scaleX: 1 }}
             animate={showImage ? { scaleX: 0 } : undefined}

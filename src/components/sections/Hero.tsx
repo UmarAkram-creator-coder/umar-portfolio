@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
+import { m, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
 import { hero, identity } from "@/lib/content";
 import { Container } from "@/components/primitives/Container";
 import { Numeral } from "@/components/primitives/Numeral";
@@ -157,7 +157,7 @@ export function Hero() {
           --grid-opacity on the child. Animating one element would have
           framer's inline opacity:1 overwrite the class and slam the grid to
           full strength; nesting multiplies the two instead. */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: HERO.grid.duration, delay: HERO.grid.delay, ease: EASE_OUT }}
@@ -166,7 +166,7 @@ export function Hero() {
         aria-hidden="true"
       >
         <div className="bg-grid absolute inset-0" />
-      </motion.div>
+      </m.div>
 
       <div className="bg-noise pointer-events-none absolute inset-0" aria-hidden="true" />
       <div
@@ -189,14 +189,14 @@ export function Hero() {
         </RevealOnScroll>
 
         {/* Mobile: portrait sits above the wordmark, centered, no overlap. */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: HERO.portrait.duration, delay: HERO.portrait.delay, ease: EASE_OUT }}
           className="mx-auto mb-10 w-[62%] max-w-[230px] md:hidden"
         >
           <Portrait align="center" delay={HERO.caption.delay} />
-        </motion.div>
+        </m.div>
 
         {/* The wordmark and the portrait are flex siblings, NOT overlaid grid
             items. That is the whole fix: the portrait is laid out immediately
@@ -216,7 +216,7 @@ export function Hero() {
             of the last readable letter. UMAR, being 0.85em narrower, clears
             the frame by 170px+ at desktop sizes. */}
         <div className="flex items-end text-[clamp(2.5rem,20vw,20rem)] md:text-[clamp(2.75rem,16vw,15rem)]">
-          <motion.h1
+          <m.h1
             id="hero-heading"
             style={{ x: typeX, y: typeY }}
             className="shrink-0 font-black uppercase leading-[0.85] tracking-[-0.03em] text-primary"
@@ -243,20 +243,20 @@ export function Hero() {
                 </>
               )}
             </span>
-          </motion.h1>
+          </m.h1>
 
           <div
             className={`hidden w-[22vw] max-w-[320px] shrink-0 translate-y-[14%] md:block ${PORTRAIT_OVERLAP}`}
           >
-            <motion.div
+            <m.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: HERO.portrait.duration, delay: HERO.portrait.delay, ease: EASE_OUT }}
             >
-              <motion.div style={{ x: portraitX, y: portraitY }}>
+              <m.div style={{ x: portraitX, y: portraitY }}>
                 <Portrait delay={HERO.caption.delay} />
-              </motion.div>
-            </motion.div>
+              </m.div>
+            </m.div>
           </div>
         </div>
 

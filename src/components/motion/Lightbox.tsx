@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import Image from "next/image";
 import { useFocusTrap } from "./useFocusTrap";
 
@@ -41,7 +41,7 @@ export function Lightbox({
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
@@ -62,7 +62,7 @@ export function Lightbox({
           >
             Close
           </button>
-          <motion.div
+          <m.div
             initial={{ scale: 0.97 }}
             animate={{ scale: 1 }}
             exit={{ scale: 0.97 }}
@@ -78,8 +78,8 @@ export function Lightbox({
               sizes="100vw"
               className="max-h-[85vh] w-auto h-auto rounded-[4px] border border-scrim-fg/20 object-contain"
             />
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

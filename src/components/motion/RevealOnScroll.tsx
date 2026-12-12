@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { ReactNode } from "react";
 
 export function RevealOnScroll({
@@ -34,7 +34,7 @@ export function RevealOnScroll({
    * element stuck at its pre-animation opacity:0. */
   mount?: boolean;
 }) {
-  const MotionTag = as === "span" ? motion.span : motion.div;
+  const MotionTag = as === "span" ? m.span : m.div;
   const offset = x !== undefined ? { x } : { y };
   const offsetSettled = x !== undefined ? { x: 0 } : { y: 0 };
   const initial = scaleFrom ? { opacity: 0, ...offset, scale: scaleFrom } : { opacity: 0, ...offset };

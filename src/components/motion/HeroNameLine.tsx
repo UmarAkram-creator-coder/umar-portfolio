@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 // easeOut, expressed as the cubic-bezier framer takes directly.
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
@@ -42,7 +42,7 @@ export function HeroNameLine({
   return (
     <span className="block whitespace-nowrap">
       {[...text].map((char, i) => (
-        <motion.span
+        <m.span
           key={`${char}-${i}`}
           initial={{ opacity: 0, y: "18%" }}
           animate={{ opacity: 1, y: "0%" }}
@@ -53,7 +53,7 @@ export function HeroNameLine({
               multi-word lines would run together. A no-break space keeps it. */}
           {char === " " ? "\u00A0" : char}
           {i === accentIndex && (
-            <motion.span
+            <m.span
               aria-hidden="true"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
@@ -71,7 +71,7 @@ export function HeroNameLine({
               className="absolute inset-x-[0.07em] bottom-[0.025em] h-[3px] origin-left bg-accent"
             />
           )}
-        </motion.span>
+        </m.span>
       ))}
     </span>
   );
