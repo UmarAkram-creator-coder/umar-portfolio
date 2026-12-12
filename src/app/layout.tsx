@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import { identity, hero } from "@/lib/content";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 
-// Runs before paint so the correct theme is set before React hydrates —
-// avoids a flash of the wrong theme on load. Reads a saved preference first,
-// falls back to the OS setting on a first visit.
+// Runs synchronously while the browser parses <head>, before <body> exists,
+// so the first paint already uses the right theme. Reads a saved preference
+// first, falls back to the OS setting on a first visit.
+//
+// It must be a plain inline <script>, not next/script: `beforeInteractive`
+// only queues the code on self.__next_s for Next's runtime to inject later,
+// which is after first paint — that was the cause of the light-mode flash.
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
 
 const archivo = Archivo({
@@ -48,9 +51,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={archivo.variable} suppressHydrationWarning>
       <head>
-        <Script id="theme-init" strategy="beforeInteractive">
-          {THEME_INIT_SCRIPT}
-        </Script>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="font-display antialiased bg-base text-primary">
         <a

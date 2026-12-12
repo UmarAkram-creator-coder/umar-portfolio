@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 
 function subscribe(callback: () => void) {
   const observer = new MutationObserver(callback);
@@ -9,7 +9,7 @@ function subscribe(callback: () => void) {
 }
 
 function getSnapshot() {
-  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
 }
 
 // Never actually painted — the anti-flash script in layout.tsx sets the real
@@ -24,6 +24,19 @@ let transitionTimer = 0;
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  // Development only, in practice: Strict Mode remounts <html> and strips the
+  // attribute the inline script in layout.tsx set. Re-apply it before paint.
+  // In production the attribute is already correct and this is a no-op.
+  useLayoutEffect(() => {
+    if (document.documentElement.hasAttribute("data-theme")) return;
+    let t: string | null = null;
+    try {
+      t = localStorage.getItem("theme");
+    } catch {}
+    if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  }, []);
 
   function toggle() {
     const next = theme === "dark" ? "light" : "dark";
