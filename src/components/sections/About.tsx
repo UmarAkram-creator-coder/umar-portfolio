@@ -12,12 +12,8 @@ export function About() {
         <div className="grid grid-cols-12 gap-x-6">
           <RevealOnScroll x={-30} duration={0.6} className="col-span-12 md:col-span-3">
             <Numeral n={2} boxed />
-            <h2 id="about-heading" className="group relative mt-3 md:mt-4 lg:mt-5 inline-block cursor-default text-xs uppercase tracking-widest text-tertiary transition-[transform,color] duration-300 pointer-fine:hover:translate-x-[3px] pointer-fine:hover:text-primary">
+            <h2 id="about-heading" className="mt-3 md:mt-4 lg:mt-5 inline-block text-xs uppercase tracking-widest text-tertiary">
               About
-              <span
-                aria-hidden="true"
-                className="absolute left-0 -bottom-1 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-300 pointer-fine:group-hover:scale-x-100"
-              />
             </h2>
             <dl className="mt-8 space-y-4 text-xs uppercase tracking-wide">
               <div>

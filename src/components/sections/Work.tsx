@@ -13,12 +13,8 @@ export function Work() {
         <div className="grid grid-cols-12 gap-x-6 mb-14 md:mb-20">
           <RevealOnScroll x={-30} duration={0.6} className="col-span-12 md:col-span-3">
             <Numeral n={4} boxed />
-            <h2 id="work-heading" className="group relative mt-3 md:mt-4 lg:mt-5 inline-block cursor-default text-xs uppercase tracking-widest text-tertiary transition-[transform,color] duration-200 pointer-fine:hover:translate-x-[3px] pointer-fine:hover:text-primary">
+            <h2 id="work-heading" className="mt-3 md:mt-4 lg:mt-5 inline-block text-xs uppercase tracking-widest text-tertiary">
               Work
-              <span
-                aria-hidden="true"
-                className="absolute left-0 -bottom-1 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-200 ease-out pointer-fine:group-hover:scale-x-100"
-              />
             </h2>
           </RevealOnScroll>
           <RevealOnScroll
