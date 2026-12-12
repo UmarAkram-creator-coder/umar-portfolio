@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
+import { useFocusTrap } from "./useFocusTrap";
 
 export function Lightbox({
   open,
@@ -19,11 +20,15 @@ export function Lightbox({
   width: number;
   height: number;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Focus starts on Close, Tab cannot leave the overlay, and on close focus
+  // returns to the image button that opened it.
+  useFocusTrap(dialogRef, open, { initialFocusRef: closeRef });
 
   useEffect(() => {
     if (!open) return;
-    closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -37,6 +42,7 @@ export function Lightbox({
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label={alt}

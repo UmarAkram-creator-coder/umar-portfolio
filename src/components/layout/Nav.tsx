@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { identity, hero } from "@/lib/content";
 import { Container } from "@/components/primitives/Container";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { useFocusTrap } from "@/components/motion/useFocusTrap";
 
 const links = [
   { label: "About", href: "#about" },
@@ -17,17 +18,18 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string>("");
+  const headerRef = useRef<HTMLElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // The trap wraps the whole header, not just the menu panel: the hamburger
+  // that closes the menu lives in the header bar, outside the panel, and a
+  // keyboard user has to be able to Tab back to it. Focus returns to it on close.
+  const trap = useFocusTrap(headerRef, open, { initialFocusRef: firstLinkRef });
 
   useEffect(() => {
     if (open) {
-      firstLinkRef.current?.focus();
       const onKey = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
-          setOpen(false);
-          toggleRef.current?.focus();
-        }
+        if (e.key === "Escape") setOpen(false);
       };
       document.addEventListener("keydown", onKey);
       document.body.style.overflow = "hidden";
@@ -67,6 +69,7 @@ export function Nav() {
 
   return (
     <motion.header
+      ref={headerRef}
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
@@ -113,7 +116,6 @@ export function Nav() {
         <div className="md:hidden flex items-center gap-1">
           <ThemeToggle />
           <button
-            ref={toggleRef}
             type="button"
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -129,11 +131,9 @@ export function Nav() {
 
       <AnimatePresence>
         {open && (
-          <motion.div
+          <motion.nav
             id="mobile-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site menu"
+            aria-label="Mobile"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -146,7 +146,12 @@ export function Nav() {
                   key={l.href}
                   ref={i === 0 ? firstLinkRef : undefined}
                   href={l.href}
-                  onClick={() => setOpen(false)}
+                  onClick={() => {
+                    // Let the browser move focus to the link target as it
+                    // normally would, rather than snapping back to the hamburger.
+                    trap.skipRestore();
+                    setOpen(false);
+                  }}
                   className={`text-base font-medium uppercase tracking-wide py-4 border-b border-subtle last:border-none ${
                     active === l.href ? "text-accent" : "text-secondary"
                   }`}
@@ -159,7 +164,7 @@ export function Nav() {
                 {hero.availability}
               </span>
             </Container>
-          </motion.div>
+          </motion.nav>
         )}
       </AnimatePresence>
     </motion.header>
