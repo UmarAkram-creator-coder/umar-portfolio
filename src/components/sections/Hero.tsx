@@ -123,12 +123,18 @@ function Portrait({ align = "right", delay }: { align?: "right" | "center"; dela
 }
 
 export function Hero() {
-  const [firstName, lastName] = identity.name.split(" ");
+  // Line one is the first word, line two is everything after it. A one-word
+  // name renders a single line instead of crashing on an undefined second
+  // word (which failed the whole build); a three-word name keeps the rest
+  // together on line two.
+  const [firstName = "", ...rest] = identity.name.trim().split(/\s+/);
+  const lastName = rest.join(" ");
   const depth = useHeroDepth();
 
-  // The wordmark's one accent: a thin rule under the single "R" in AKRAM.
-  // Derived rather than hardcoded so it survives a change to identity.name.
-  const accentIndex = lastName.toUpperCase().indexOf("R");
+  // The wordmark's one accent: a thin rule under the "R" of the last line
+  // (AKRAM today). Derived rather than hardcoded so it survives a change to
+  // identity.name; with no "R" there is simply no rule.
+  const accentIndex = (lastName || firstName).toUpperCase().indexOf("R");
 
   const gridX = useTransform(depth.x, [-0.5, 0.5], [2.5, -2.5]);
   const gridY = useTransform(depth.y, [-0.5, 0.5], [2.5, -2.5]);
@@ -221,14 +227,21 @@ export function Hero() {
                 text={firstName.toUpperCase()}
                 delay={HERO.firstName.delay}
                 duration={HERO.firstName.duration}
-              />{" "}
-              <HeroNameLine
-                text={lastName.toUpperCase()}
-                delay={HERO.lastName.delay}
-                duration={HERO.lastName.duration}
-                accentIndex={accentIndex}
+                accentIndex={lastName ? undefined : accentIndex}
                 accentDuration={HERO.accentRule.duration}
               />
+              {lastName && (
+                <>
+                  {" "}
+                  <HeroNameLine
+                    text={lastName.toUpperCase()}
+                    delay={HERO.lastName.delay}
+                    duration={HERO.lastName.duration}
+                    accentIndex={accentIndex}
+                    accentDuration={HERO.accentRule.duration}
+                  />
+                </>
+              )}
             </span>
           </motion.h1>
 

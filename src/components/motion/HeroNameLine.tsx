@@ -49,7 +49,9 @@ export function HeroNameLine({
           transition={{ duration, delay: delay + i * LETTER_STAGGER, ease: EASE_OUT }}
           className="relative inline-block"
         >
-          {char}
+          {/* A lone space in its own inline-block collapses to zero width, so
+              multi-word lines would run together. A no-break space keeps it. */}
+          {char === " " ? "\u00A0" : char}
           {i === accentIndex && (
             <motion.span
               aria-hidden="true"
