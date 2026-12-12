@@ -127,7 +127,9 @@ export function ProjectCard({
                 src={project.image}
                 alt={project.imageAlt}
                 fill
-                sizes={featured ? "(min-width: 768px) 1200px, 100vw" : "(min-width: 768px) 600px, 100vw"}
+                // Featured card is capped at max-w-[640px] above, so it never needs more
+                // than 640 CSS px; declaring 1200px made Next serve ~4x the pixels.
+                sizes={featured ? "(min-width: 768px) 640px, 100vw" : "(min-width: 768px) 600px, 100vw"}
                 className="object-contain"
               />
             </div>

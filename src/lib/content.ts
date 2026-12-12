@@ -98,7 +98,7 @@ export const projects: Project[] = [
     // Exact wording preserved as supplied — the React vs. Next.js distinction is
     // explicitly unconfirmed; do not resolve it to one framework.
     techStack: ["HTML", "CSS", "JavaScript", "React/Next.js", "Tailwind"],
-    image: "/images/projects/portfolio-website.png",
+    image: "/images/projects/portfolio-website.webp",
     imageAlt: "Portfolio website — collage of homepage and detail screenshots",
     imageWidth: 1837,
     imageHeight: 884,
@@ -120,7 +120,7 @@ export const projects: Project[] = [
       "Clean, brand-oriented visual design",
       "Consistent spacing and typography",
     ],
-    image: "/images/projects/clothing-store.png",
+    image: "/images/projects/clothing-store.webp",
     imageAlt: "Fluid Fashion clothing store landing page — collage of homepage and detail screenshots",
     imageWidth: 1132,
     imageHeight: 506,
@@ -128,7 +128,7 @@ export const projects: Project[] = [
   {
     slug: "logo-design-project",
     name: "Logo Design Project",
-    image: "/images/projects/logo-design.png",
+    image: "/images/projects/logo-design.webp",
     imageAlt: "Umar Akram monogram logo, business card, and brand mark presentation",
     imageWidth: 1254,
     imageHeight: 1254,
