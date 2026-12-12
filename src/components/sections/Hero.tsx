@@ -1,0 +1,331 @@
+"use client";
+
+import Image from "next/image";
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
+import { hero, identity } from "@/lib/content";
+import { Container } from "@/components/primitives/Container";
+import { Numeral } from "@/components/primitives/Numeral";
+import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
+import { HeroNameLine } from "@/components/motion/HeroNameLine";
+
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+
+/**
+ * The entire page-load choreography, in one table.
+ *
+ * Order is the brief's: grid, label, UMAR, AKRAM, portrait, accent rule,
+ * subtitle, description, then the three CTAs a hundred milliseconds apart.
+ * Keeping it here rather than scattered through the JSX is what makes the
+ * budget checkable — see the assertion at the bottom of this file. The last
+ * element is timed to land exactly on HERO_BUDGET.
+ *
+ * Reduced motion is handled globally by MotionConfig reducedMotion="user" in
+ * MotionProvider: every entrance below collapses to a plain opacity change,
+ * and the CSS half (dot pulse, hovers, theme cross-fade) is cut by the
+ * prefers-reduced-motion block in globals.css.
+ */
+const HERO_BUDGET = 1.2;
+const HERO = {
+  grid: { delay: 0, duration: 0.55 },
+  label: { delay: 0.1, duration: 0.45 },
+  firstName: { delay: 0.2, duration: 0.55 },
+  lastName: { delay: 0.35, duration: 0.55 },
+  accentRule: { delay: 0.58, duration: 0.4 },
+  portrait: { delay: 0.55, duration: 0.55 },
+  caption: { delay: 0.7, duration: 0.35 },
+  subtitle: { delay: 0.6, duration: 0.45 },
+  description: { delay: 0.7, duration: 0.45 },
+  ctaPrimary: { delay: 0.7, duration: 0.35 },
+  ctaSecondary: { delay: 0.8, duration: 0.35 },
+  availability: { delay: 0.9, duration: 0.3 },
+} as const;
+
+// How far the portrait is pulled back over the end of the wordmark, in em of
+// the wordmark's own font-size. "M" is 0.953em wide at weight 900, so 0.15em
+// covers ~16% of its trailing edge — the plane is broken, the letterform is
+// still whole. Because it is an em offset applied to the element that sits
+// immediately after the text in flow, the overlap is identical at every
+// breakpoint and does not depend on knowing how wide the text renders.
+const PORTRAIT_OVERLAP = "-ml-[0.15em]";
+
+// Desktop-only pointer depth: the hero's layers (background grid, wordmark,
+// portrait) drift a few px against the cursor at different intensities, giving
+// the flat composition a sense of physical depth. Touch/pen input is ignored
+// outright (pointerType check), and reduced-motion users never get the handler
+// wired up at all — the layers simply stay put. Worst-case counter-drift is
+// ~10px, an order of magnitude less than the clearance to the nearest
+// readable letter, so it cannot eat into the name.
+function useHeroDepth() {
+  const prefersReducedMotion = useReducedMotion();
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const springConfig = { stiffness: 150, damping: 20, mass: 0.5 };
+  const x = useSpring(rawX, springConfig);
+  const y = useSpring(rawY, springConfig);
+
+  function onPointerMove(e: React.PointerEvent<HTMLElement>) {
+    if (prefersReducedMotion || e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    rawX.set((e.clientX - rect.left) / rect.width - 0.5);
+    rawY.set((e.clientY - rect.top) / rect.height - 0.5);
+  }
+
+  function onPointerLeave() {
+    rawX.set(0);
+    rawY.set(0);
+  }
+
+  return { x, y, onPointerMove, onPointerLeave };
+}
+
+/** The framed portrait plus its caption. Rendered twice — stacked above the
+ *  wordmark on mobile, overlapping its trailing edge on desktop — because the
+ *  two placements need different entrance timing and caption alignment, not
+ *  just a class swap. */
+function Portrait({ align = "right", delay }: { align?: "right" | "center"; delay: number }) {
+  return (
+    <figure className="m-0">
+      {/* Hover is a hint of life, not an invitation: 2% of scale and a slightly
+          deeper bloom over 400ms, with the cursor left as default so nothing
+          suggests the frame is clickable. pointer-fine keeps it off touch
+          devices, where a hover state would stick after a tap. */}
+      <div
+        className="relative aspect-[431/579] cursor-default overflow-hidden rounded-[4px] bg-[var(--portrait-wash)] transition-[transform,box-shadow] duration-[400ms] ease-out pointer-fine:hover:scale-[1.02] pointer-fine:hover:shadow-[var(--portrait-glow-hover)]"
+        style={{ border: "var(--portrait-border)", boxShadow: "var(--portrait-glow)" }}
+      >
+        <Image
+          src="/portrait.png"
+          alt={`${identity.name}, ${identity.role}`}
+          width={431}
+          height={579}
+          sizes="(min-width: 768px) 320px, 230px"
+          className="h-full w-full object-cover grayscale contrast-125"
+          loading="eager"
+          fetchPriority="high"
+        />
+      </div>
+      <RevealOnScroll mount delay={delay} duration={HERO.caption.duration} y={10}>
+        {/* Role and location get a line each. On desktop the caption shrink-
+            wraps (w-max) and hangs off the portrait's right edge rather than
+            wrapping inside it — at md the frame is only ~170px wide, far too
+            narrow to hold the role on one line. */}
+        <figcaption
+          className={`mt-4 text-[0.625rem] uppercase leading-[1.7] tracking-[0.18em] text-tertiary ${
+            align === "right" ? "ml-auto w-max whitespace-nowrap text-right" : "text-center"
+          }`}
+        >
+          <span className="block">{identity.role}</span>
+          <span className="block">{identity.location}</span>
+        </figcaption>
+      </RevealOnScroll>
+    </figure>
+  );
+}
+
+export function Hero() {
+  const [firstName, lastName] = identity.name.split(" ");
+  const depth = useHeroDepth();
+
+  // The wordmark's one accent: a thin rule under the single "R" in AKRAM.
+  // Derived rather than hardcoded so it survives a change to identity.name.
+  const accentIndex = lastName.toUpperCase().indexOf("R");
+
+  const gridX = useTransform(depth.x, [-0.5, 0.5], [2.5, -2.5]);
+  const gridY = useTransform(depth.y, [-0.5, 0.5], [2.5, -2.5]);
+  const typeX = useTransform(depth.x, [-0.5, 0.5], [-3.5, 3.5]);
+  const typeY = useTransform(depth.y, [-0.5, 0.5], [-3.5, 3.5]);
+  const portraitX = useTransform(depth.x, [-0.5, 0.5], [-7, 7]);
+  const portraitY = useTransform(depth.y, [-0.5, 0.5], [-7, 7]);
+
+  return (
+    <section
+      id="main"
+      onPointerMove={depth.onPointerMove}
+      onPointerLeave={depth.onPointerLeave}
+      // Full viewport less the sticky nav (h-16 / md:h-20), so the whole
+      // composition — wordmark through CTAs — resolves above the fold.
+      className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-base text-primary md:min-h-[calc(100svh-5rem)]"
+    >
+      {/* The entrance opacity lives on this wrapper and the texture's own
+          --grid-opacity on the child. Animating one element would have
+          framer's inline opacity:1 overwrite the class and slam the grid to
+          full strength; nesting multiplies the two instead. */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: HERO.grid.duration, delay: HERO.grid.delay, ease: EASE_OUT }}
+        style={{ x: gridX, y: gridY }}
+        className="pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      >
+        <div className="bg-grid absolute inset-0" />
+      </motion.div>
+
+      <div className="bg-noise pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div
+        className="hero-bloom pointer-events-none absolute -right-[15%] top-[10%] hidden h-[60vh] w-[45vw] rounded-full blur-[120px] md:block"
+        aria-hidden="true"
+      />
+
+      <Container className="relative z-10 py-12 md:py-16">
+        {/* The label enters from the left; everything below it rises. */}
+        <RevealOnScroll
+          mount
+          delay={HERO.label.delay}
+          duration={HERO.label.duration}
+          x={-20}
+          className="mb-10 flex items-center gap-4 md:mb-14"
+        >
+          <Numeral n={1} boxed />
+          <span className="text-[0.6875rem] uppercase tracking-[0.35em] text-tertiary">Introduction</span>
+          <span aria-hidden="true" className="h-px w-16 bg-strong md:w-24" />
+        </RevealOnScroll>
+
+        {/* Mobile: portrait sits above the wordmark, centered, no overlap. */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: HERO.portrait.duration, delay: HERO.portrait.delay, ease: EASE_OUT }}
+          className="mx-auto mb-10 w-[62%] max-w-[230px] md:hidden"
+        >
+          <Portrait align="center" delay={HERO.caption.delay} />
+        </motion.div>
+
+        {/* The wordmark and the portrait are flex siblings, NOT overlaid grid
+            items. That is the whole fix: the portrait is laid out immediately
+            after the text and pulled back by a fixed em offset, so the overlap
+            is a property of the flow rather than an estimate of where the
+            glyphs land. Both items are shrink-0 — if anything ever does not
+            fit, the overflow goes right (clipping the portrait's outer edge)
+            and can never push the portrait left into the name.
+
+            The font-size lives on this flex container so PORTRAIT_OVERLAP's em
+            resolves against the wordmark, not the root.
+
+            Sizing is derived from Archivo's real weight-900 advance widths:
+            AKRAM = 4.0945em, UMAR = 3.2425em. The clamp is solved against
+            3.9445·F + portraitWidth <= containerWidth at every breakpoint, so
+            AKRAM always fits the container and the portrait always lands clear
+            of the last readable letter. UMAR, being 0.85em narrower, clears
+            the frame by 170px+ at desktop sizes. */}
+        <div className="flex items-end text-[clamp(2.5rem,20vw,20rem)] md:text-[clamp(2.75rem,16vw,15rem)]">
+          <motion.h1
+            style={{ x: typeX, y: typeY }}
+            className="shrink-0 font-black uppercase leading-[0.85] tracking-[-0.03em] text-primary"
+          >
+            <span className="sr-only">{identity.name}</span>
+            <span aria-hidden="true" className="block">
+              <HeroNameLine
+                text={firstName.toUpperCase()}
+                delay={HERO.firstName.delay}
+                duration={HERO.firstName.duration}
+              />
+              <HeroNameLine
+                text={lastName.toUpperCase()}
+                delay={HERO.lastName.delay}
+                duration={HERO.lastName.duration}
+                accentIndex={accentIndex}
+                accentDuration={HERO.accentRule.duration}
+              />
+            </span>
+          </motion.h1>
+
+          <div
+            className={`hidden w-[22vw] max-w-[320px] shrink-0 translate-y-[14%] md:block ${PORTRAIT_OVERLAP}`}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: HERO.portrait.duration, delay: HERO.portrait.delay, ease: EASE_OUT }}
+            >
+              <motion.div style={{ x: portraitX, y: portraitY }}>
+                <Portrait delay={HERO.caption.delay} />
+              </motion.div>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Held to the left columns so it can never reach the portrait's
+            territory at any breakpoint, however the copy reflows. */}
+        <div className="mt-16 grid grid-cols-12 md:mt-24">
+          <div className="col-span-12 md:col-span-8 lg:col-span-7">
+            <RevealOnScroll mount delay={HERO.subtitle.delay} duration={HERO.subtitle.duration} y={20}>
+              {/* One colour for the whole line — eyebrow and headline are a
+                  single text run on purpose. Do not re-split this. */}
+              <p className="balance text-xl font-medium leading-[1.15] text-primary sm:text-2xl md:text-3xl lg:text-4xl">
+                {hero.eyebrow} {hero.headline}
+              </p>
+            </RevealOnScroll>
+
+            <RevealOnScroll
+              mount
+              delay={HERO.description.delay}
+              duration={HERO.description.duration}
+              y={20}
+              className="mt-6 max-w-lg md:mt-8"
+            >
+              <p className="text-base leading-relaxed text-secondary md:text-lg">{hero.supporting}</p>
+            </RevealOnScroll>
+
+            <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5">
+              <RevealOnScroll mount delay={HERO.ctaPrimary.delay} duration={HERO.ctaPrimary.duration} y={20}>
+                <a
+                  href={hero.ctaHref}
+                  className="group -my-2.5 inline-flex cursor-pointer items-center gap-3 py-2.5 text-base font-bold uppercase tracking-wide text-primary transition-[color,transform] duration-200 ease-out hover:text-primary-hover active:scale-[0.98] md:text-lg"
+                >
+                  <span className="relative border-b-2 border-strong pb-1.5">
+                    {hero.ctaLabel}
+                    {/* A full-width rule scaled from its left edge: the same
+                        look as animating width, without the per-frame layout. */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-[2px] left-0 h-[2px] w-full origin-left scale-x-0 bg-accent transition-transform duration-200 ease-out pointer-fine:group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                    />
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-block transition-transform duration-200 ease-out pointer-fine:group-hover:translate-x-1"
+                  >
+                    &rarr;
+                  </span>
+                </a>
+              </RevealOnScroll>
+
+              <RevealOnScroll mount delay={HERO.ctaSecondary.delay} duration={HERO.ctaSecondary.duration} y={20}>
+                <a
+                  href="#contact"
+                  className="group relative -my-2 inline-block cursor-pointer py-2 text-sm font-medium uppercase tracking-wide text-secondary transition-colors duration-200 ease-out hover:text-primary active:scale-[0.98]"
+                >
+                  Get in Touch
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-200 ease-out pointer-fine:group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                  />
+                </a>
+              </RevealOnScroll>
+
+              <RevealOnScroll
+                mount
+                delay={HERO.availability.delay}
+                duration={HERO.availability.duration}
+                y={20}
+                className="flex items-center gap-2 text-xs uppercase tracking-widest text-tertiary"
+              >
+                <span className="status-dot" aria-hidden="true" />
+                {hero.availability}
+              </RevealOnScroll>
+            </div>
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+// Fails the build if the choreography above ever drifts past its budget. The
+// whole point of keeping the timings in one table is that the sequence stays
+// short, and that is exactly the kind of constraint that rots silently.
+const HERO_END = Math.max(...Object.values(HERO).map((step) => step.delay + step.duration));
+if (HERO_END > HERO_BUDGET) {
+  throw new Error(`Hero entrance runs ${HERO_END.toFixed(2)}s, over the ${HERO_BUDGET}s budget.`);
+}

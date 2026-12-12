@@ -1,0 +1,167 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { identity, hero } from "@/lib/content";
+import { Container } from "@/components/primitives/Container";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+
+const links = [
+  { label: "About", href: "#about" },
+  { label: "Services", href: "#services" },
+  { label: "Work", href: "#work" },
+  { label: "Contact", href: "#contact" },
+];
+
+export function Nav() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState<string>("");
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      firstLinkRef.current?.focus();
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          setOpen(false);
+          toggleRef.current?.focus();
+        }
+      };
+      document.addEventListener("keydown", onKey);
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.removeEventListener("keydown", onKey);
+        document.body.style.overflow = "";
+      };
+    }
+  }, [open]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const sections = links
+      .map((l) => document.querySelector(l.href))
+      .filter((el): el is Element => el !== null);
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActive(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px", threshold: 0 }
+    );
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <motion.header
+      initial={{ opacity: 0, y: -12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      className={`sticky top-0 z-40 border-b border-subtle bg-base/80 text-primary backdrop-blur-xl backdrop-saturate-150 ${
+        scrolled ? "h-14 md:h-16" : "h-16 md:h-20"
+      }`}
+    >
+      <Container className="flex h-full items-center justify-between">
+        <a href="#main" className="group flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center border-2 border-strong font-black text-xs tabular transition-[color,border-color,transform] duration-150 group-hover:border-accent group-hover:text-accent pointer-fine:group-hover:-rotate-6">
+            UA
+          </span>
+          <span className="hidden sm:inline font-black uppercase tracking-tight text-lg">
+            {identity.name}
+          </span>
+        </a>
+
+        <nav className="hidden md:flex items-center gap-8" aria-label="Primary">
+          {links.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              aria-current={active === l.href ? "true" : undefined}
+              className={`group relative inline-block text-sm font-medium uppercase tracking-wide py-1 transition-[color,transform] duration-150 pointer-fine:hover:-translate-y-px ${
+                active === l.href ? "text-accent" : "text-secondary hover:text-primary"
+              }`}
+            >
+              {l.label}
+              <span
+                aria-hidden="true"
+                className={`absolute left-0 -bottom-0.5 h-[2px] w-full origin-left bg-accent transition-transform duration-[250ms] ease-out ${
+                  active === l.href ? "scale-x-100" : "scale-x-0 pointer-fine:group-hover:scale-x-100"
+                }`}
+              />
+            </a>
+          ))}
+          <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-secondary">
+            <span className="status-dot" aria-hidden="true" />
+            {hero.availability}
+          </span>
+          <ThemeToggle />
+        </nav>
+
+        <div className="md:hidden flex items-center gap-1">
+          <ThemeToggle />
+          <button
+            ref={toggleRef}
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex flex-col justify-center gap-1.5 h-11 w-11 items-end"
+          >
+            <span className={`block h-[2px] w-6 bg-primary transition-transform ${open ? "translate-y-[5px] rotate-45" : ""}`} />
+            <span className={`block h-[2px] w-6 bg-primary transition-transform ${open ? "-translate-y-[5px] -rotate-45" : ""}`} />
+          </button>
+        </div>
+      </Container>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.15 }}
+            className="md:hidden border-t border-subtle bg-elevated text-primary"
+          >
+            <Container className="flex flex-col py-2">
+              {links.map((l, i) => (
+                <a
+                  key={l.href}
+                  ref={i === 0 ? firstLinkRef : undefined}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className={`text-base font-medium uppercase tracking-wide py-4 border-b border-subtle last:border-none ${
+                    active === l.href ? "text-accent" : "text-secondary"
+                  }`}
+                >
+                  {l.label}
+                </a>
+              ))}
+              <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-secondary py-4">
+                <span className="status-dot" aria-hidden="true" />
+                {hero.availability}
+              </span>
+            </Container>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.header>
+  );
+}

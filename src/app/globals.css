@@ -1,26 +1,251 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Tailwind utility surface.
+
+   Every utility resolves through a var(), so a utility never bakes in a value
+   — the two themes below are the single place a colour is decided. Naming maps
+   1:1 onto the token names so `bg-base`, `text-primary`, `border-subtle` etc.
+   read the same in markup as they do here.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-base: var(--bg-base);
+  --color-elevated: var(--bg-elevated);
+
+  --color-primary: var(--text-primary);
+  --color-primary-hover: var(--text-primary-hover);
+  --color-secondary: var(--text-secondary);
+  --color-tertiary: var(--text-tertiary);
+
+  --color-subtle: var(--border-subtle);
+  --color-strong: var(--border-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+
+  /* The lightbox scrim is the one surface that stays dark in both themes — it
+     is an overlay on top of an image, not a page surface. */
+  --color-scrim-fg: #fafafa;
+
+  --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
+}
+
+/* ---------------------------------------------------------------------------
+   DARK — the default. No-JS visitors land here, and the anti-flash script in
+   layout.tsx sets data-theme explicitly before first paint either way.
+--------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  --bg-base: #0a0a0a;
+  --bg-elevated: #141414;
+
+  --text-primary: #f5f1ea;
+  --text-primary-hover: #ffffff;
+  --text-secondary: #a8a29e;
+  /* Spec'd as #78716C. That measures 4.07:1 on #0A0A0A and 3.79:1 on the
+     elevated #141414 - both under the 4.5:1 AA floor for the 10-11px labels
+     this tier carries. #857E76 is the nearest value that clears AA on BOTH
+     dark surfaces (4.94:1 and 4.60:1) and is visually indistinguishable. */
+  --text-tertiary: #857e76;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+
+  --accent: #ff4438;
+  --accent-hover: #ff6b5f;
+  --accent-glow: rgba(255, 68, 56, 0.25);
+  /* Dark text on the bright red: #FAFAFA over #FF4438 is only 3.4:1, which
+     fails AA for the 14px bold button label. Near-black measures 5.8:1. */
+  --on-accent: #0a0a0a;
+
+  --portrait-wash: rgba(255, 255, 255, 0.02);
+  --portrait-border: 1px solid var(--border-subtle);
+  --portrait-glow: 0 0 80px 20px var(--accent-glow);
+  --portrait-glow-hover: 0 0 100px 26px var(--accent-glow);
+  --status-dot-size: 6px;
+
+  --grid-opacity: 0.07;
+  --noise-opacity: 0.05;
+  --hero-glow-opacity: 0.22;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ---------------------------------------------------------------------------
+   LIGHT — designed against a neutral off-white, not derived from the dark
+   palette. The greys are true neutrals (no warm cast) and separation between
+   surfaces comes from borders rather than fills, the way #FAFAFA/#FFFFFF
+   pairings have to work: the two differ by ~2% luminance, so a border is what
+   actually delineates an elevated surface.
+--------------------------------------------------------------------------- */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-base: #fafafa;
+  --bg-elevated: #ffffff;
+
+  --text-primary: #0a0a0a;
+  --text-primary-hover: #000000;
+  --text-secondary: #525252;
+  --text-tertiary: #737373;
+
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-strong: rgba(0, 0, 0, 0.12);
+
+  --accent: #dc2626;
+  --accent-hover: #b91c1c;
+  --accent-glow: rgba(220, 38, 38, 0.08);
+  --on-accent: #ffffff;
+
+  /* Opaque, and one step above the page rather than a 2% tint. Two jobs:
+     it gives the frame real structural presence against #FAFAFA, and it gives
+     the wordmark something solid to run behind - at 2% the trailing "M" ghosted
+     straight through the frame, reading as neither overlap nor separation.
+     Dark mode keeps its translucent wash, where the near-black "M" on a
+     near-black ground never created that conflict. */
+  --portrait-wash: #ffffff;
+  --portrait-border: 1.5px solid rgba(0, 0, 0, 0.15);
+  --portrait-glow: 0 0 40px 8px var(--accent-glow);
+  --portrait-glow-hover: 0 0 52px 12px var(--accent-glow);
+  /* 6px reads as a speck on a near-white ground; 8px plus a slow halo reads as
+     a live status indicator. */
+  --status-dot-size: 8px;
+
+  --grid-opacity: 0.04;
+  --noise-opacity: 0.025;
+  /* The hero's red bloom is a dark-mode device: on #FAFAFA it reads as a pink
+     smudge rather than depth, so light mode gets its depth from the portrait's
+     own glow and border instead. */
+  --hero-glow-opacity: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+  /* Keeps the overscroll area and any native scrollbar in the right theme. */
+  background-color: var(--bg-base);
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+::selection {
+  background: var(--accent);
+  /* Spec'd as white in both themes. That is exactly --on-accent in light
+     (#FFFFFF, 4.83:1), but white on the dark theme's brighter #FF4438 is only
+     3.42:1, so dark mode takes the near-black instead at 5.78:1. Selected text
+     is still text; it should not be the one thing that fails AA. */
+  color: var(--on-accent);
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.balance {
+  text-wrap: balance;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Very low-opacity grid texture — discovered, not shouted. Applied as a
+   background-image so it costs nothing to animate/scroll past. The line colour
+   is the theme's own ink, knocked back by --grid-opacity, so it inverts with
+   the theme instead of needing a second token. */
+.bg-grid {
+  background-image: linear-gradient(to right, var(--text-primary) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--text-primary) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: var(--grid-opacity);
+}
+
+/* Film-grain texture: an inline feTurbulence tile, so there is no extra
+   network request and nothing to rasterize at build time. Fixed 160px tile
+   keeps the grain the same physical size regardless of element size, and
+   like .bg-grid it is a background-image, so it costs nothing to scroll past.
+   Lighter in light mode, where grain on a near-white ground reads as dirt
+   well before it reads as texture. */
+.bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: var(--noise-opacity);
+}
+
+/* The hero's red bloom. Declared here rather than as an inline style so the
+   opacity cannot fall back to 1 if the custom property fails to resolve, and so
+   light mode can remove it from the paint entirely instead of relying on a
+   zero-opacity element still being composited. */
+.hero-bloom {
+  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+  opacity: var(--hero-glow-opacity);
+}
+
+[data-theme="light"] .hero-bloom {
+  display: none;
+}
+
+/* Availability indicator. Size is a token so light mode can size up without a
+   breakpoint or a second element. */
+.status-dot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--status-dot-size);
+  height: var(--status-dot-size);
+  border-radius: 9999px;
+  background: var(--accent);
+}
+
+/* A slow breath so the availability dot reads as live rather than decorative.
+   Transform and opacity only, so it composites without ever touching layout,
+   and it is skipped entirely for visitors who have asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .status-dot {
+    animation: status-pulse 2s ease-in-out infinite;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes status-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.72;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Theme-switch cross-fade.
+
+   Added to <html> by ThemeToggle for the duration of a switch, then removed.
+   Doing it this way — rather than a standing `transition` on every surface —
+   is what keeps hover states snappy: outside the ~300ms switch window these
+   rules are not in the cascade at all, so each component's own (faster) hover
+   transition is untouched.
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-transition,
+  .theme-transition *,
+  .theme-transition *::before,
+  .theme-transition *::after {
+    transition: background-color 300ms ease, border-color 300ms ease, color 300ms ease,
+      fill 300ms ease, stroke 300ms ease, box-shadow 300ms ease !important;
+    transition-delay: 0s !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
