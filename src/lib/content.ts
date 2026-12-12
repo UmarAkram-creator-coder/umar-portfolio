@@ -4,7 +4,7 @@
 
 // The one place the production URL lives. metadataBase, the share image,
 // robots.txt, sitemap.xml, the manifest and the JSON-LD all read it, so a
-// domain change is a one-line edit. UNCONFIRMED — awaiting the real domain.
+// domain change is a one-line edit. Confirmed as the production domain.
 export const site = {
   url: "https://umarakram.dev",
 };
