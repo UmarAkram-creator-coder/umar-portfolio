@@ -31,14 +31,29 @@ export function Nav() {
       const onKey = (e: KeyboardEvent) => {
         if (e.key === "Escape") setOpen(false);
       };
+      // The menu only exists below md: past 768px it is hidden by CSS while
+      // `open` would stay true, leaving the scroll lock on with no visible way
+      // to close it. Close it when the viewport grows past the breakpoint.
+      // 48rem matches Tailwind's md. Skip the focus restore: the hamburger is
+      // display:none at that width, so there is nothing to return focus to.
+      const desktop = window.matchMedia("(min-width: 48rem)");
+      const onBreakpoint = () => {
+        if (desktop.matches) {
+          trap.skipRestore();
+          setOpen(false);
+        }
+      };
+      onBreakpoint();
+      desktop.addEventListener("change", onBreakpoint);
       document.addEventListener("keydown", onKey);
       document.body.style.overflow = "hidden";
       return () => {
+        desktop.removeEventListener("change", onBreakpoint);
         document.removeEventListener("keydown", onKey);
         document.body.style.overflow = "";
       };
     }
-  }, [open]);
+  }, [open, trap]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);

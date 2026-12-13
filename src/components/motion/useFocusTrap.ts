@@ -1,6 +1,6 @@
 "use client";
 
-import { RefObject, useEffect, useRef } from "react";
+import { RefObject, useEffect, useMemo, useRef } from "react";
 
 const FOCUSABLE = [
   "a[href]",
@@ -78,9 +78,14 @@ export function useFocusTrap<T extends HTMLElement>(
     };
   }, [active, containerRef, initialFocusRef]);
 
-  return {
-    skipRestore: () => {
-      shouldRestore.current = false;
-    },
-  };
+  // Stable identity, so callers can list the returned object in effect deps
+  // without re-running those effects on every render.
+  return useMemo(
+    () => ({
+      skipRestore: () => {
+        shouldRestore.current = false;
+      },
+    }),
+    []
+  );
 }
