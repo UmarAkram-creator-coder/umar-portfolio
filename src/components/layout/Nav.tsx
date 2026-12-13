@@ -62,21 +62,45 @@ export function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Which nav link is "current" is derived from which section sits in a thin
+  // band across the middle of the viewport. The old version only ever *set*
+  // the active link when a section entered the band, never cleared it, and
+  // didn't watch the hero — so scrolling back to the top left "About" lit.
+  // Now every section between the links is observed, the band's contents are
+  // tracked, and the active link is recomputed from them on every change.
   useEffect(() => {
-    const sections = links
-      .map((l) => document.querySelector(l.href))
-      .filter((el): el is Element => el !== null);
+    // Section id -> nav link it lights up ("" = none). The hero lights none;
+    // the "Built with" strip sits visually inside Services, so it keeps
+    // Services lit instead of flickering to nothing.
+    const owner: Record<string, string> = {
+      main: "",
+      about: "#about",
+      services: "#services",
+      skills: "#services",
+      work: "#work",
+      contact: "#contact",
+    };
+    const sections = Object.keys(owner)
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
     if (sections.length === 0) return;
 
+    const inBand = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActive(`#${entry.target.id}`);
-          }
+          if (entry.isIntersecting) inBand.add(entry.target.id);
+          else inBand.delete(entry.target.id);
         }
+        // The band is ~1% of the viewport, so it holds two sections only in
+        // the instant a boundary crosses it; take the later one.
+        const current = sections.filter((s) => inBand.has(s.id)).pop();
+        setActive(current ? owner[current.id] : "");
       },
-      { rootMargin: "-45% 0px -50% 0px", threshold: 0 }
+      // A thin band just above the middle of the viewport (47%-48%). A thick
+      // band (it was 5%) often straddles two sections near a boundary, so the
+      // highlight disagreed with what was actually mid-screen.
+      { rootMargin: "-47% 0px -52% 0px", threshold: 0 }
     );
     sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
