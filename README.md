@@ -1,36 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Umar Akram — Portfolio
 
-## Getting Started
+Personal portfolio of Umar Akram, frontend developer and UI/UX designer based in
+Kharian, Pakistan. A single-page, statically prerendered Next.js site with an
+editorial design language, light and dark themes, and restrained motion.
 
-First, run the development server:
+Production: **https://umarakram.dev**
+
+## Stack
+
+| | |
+|---|---|
+| Framework | [Next.js 16](https://nextjs.org) (App Router), React 19, TypeScript (strict) |
+| Styling | Tailwind CSS v4, design tokens as CSS custom properties |
+| Motion | CSS keyframes for above-the-fold entrances; [framer-motion](https://motion.dev) (`m` + `LazyMotion`) for scroll reveals, parallax and overlays |
+| Font | Archivo via `next/font` (self-hosted, one preload) |
+| Images | `next/image`, AVIF with WebP fallback |
+| CI | GitHub Actions — lint, typecheck, production build |
+
+## Features
+
+- **Two designed themes.** Dark by default, light designed separately rather than
+  inverted. The theme is set by a blocking inline script before first paint, so
+  there is no flash of the wrong theme. All text tiers meet WCAG AA in both.
+- **First paint without JavaScript.** The hero and header entrances are CSS
+  animations, so the page is fully visible as soon as the HTML and CSS arrive,
+  and still renders with JavaScript disabled.
+- **Accessibility.** Skip link, labelled section landmarks, one heading per
+  section, focus traps with focus restore in the mobile menu and lightbox,
+  visible focus rings, `prefers-reduced-motion` respected everywhere.
+- **Sharing and search.** Generated Open Graph image, apple-touch icon, web app
+  manifest, `robots.txt`, `sitemap.xml`, canonical URL and `Person` JSON-LD.
+
+## Getting started
+
+Requires **Node.js 20.9 or newer** (CI uses Node 24).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci          # install exactly what package-lock.json pins
+npm run dev     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Production build (static prerender) |
+| `npm start` | Serve the production build (`npm run build` first) |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Generate Next's route types, then `tsc --noEmit` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+CI runs `npm ci`, `lint`, `typecheck` and `build` on every push and pull request
+(`.github/workflows/ci.yml`).
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/
+    layout.tsx            Root layout: metadata, theme script, JSON-LD
+    page.tsx              The page — composes the sections
+    globals.css           Design tokens (both themes), textures, keyframes
+    opengraph-image.tsx   Share card, generated at build time
+    apple-icon.tsx        Home-screen icon, generated at build time
+    manifest.ts  robots.ts  sitemap.ts
+  components/
+    layout/               Nav, Footer
+    sections/             Hero, About, Services, Skills, Work, ProjectCard, Contact
+    motion/               Entrances, scroll reveals, lightbox, focus trap
+    primitives/           Button, Container, Numeral
+    theme/                ThemeToggle
+  lib/
+    content.ts            All site copy and data — the one file to edit
+    og.ts                 Fonts and colours for generated images
+  assets/fonts/           Archivo TTFs, used only to render the generated images
+public/
+  portrait.png
+  images/projects/        Project screenshots (WebP)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Editing content
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+All copy lives in `src/lib/content.ts`: identity, hero text, about, services,
+skills, projects, contact details and social links. Components only read from it.
 
-## Deploy on Vercel
+- **Domain:** `site.url`. Metadata, the share image, robots, sitemap and JSON-LD
+  all read this one value.
+- **Project links:** add `liveUrl` and/or `repoUrl` to a project. The card then
+  shows "Live site" / "Source" links and its title links to the live site.
+  Nothing renders for fields that aren't set.
+- **Project images:** put a WebP in `public/images/projects/` and set `image`,
+  `imageAlt`, and the real `imageWidth` / `imageHeight` (used for the aspect
+  ratio, so cards never crop or letterbox).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Theming
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Colours are CSS custom properties in `src/app/globals.css`: `:root` holds the
+dark theme, `[data-theme="light"]` the light one. Tailwind utilities map 1:1 to
+the tokens (`bg-base`, `bg-elevated`, `text-primary`, `text-secondary`,
+`text-tertiary`, `border-subtle`, `border-strong`, `text-accent`, …). If a token
+changes, re-check contrast — every text tier currently clears AA in both themes.
+`src/lib/og.ts` mirrors the dark palette for the generated images.
+
+## Deployment
+
+### Vercel (recommended)
+
+Import the repository at [vercel.com/new](https://vercel.com/new). Vercel detects
+Next.js; no configuration is needed. Every push to the default branch deploys to
+production and every other branch gets a preview URL. Add the custom domain
+(`umarakram.dev`) under **Project → Settings → Domains**.
+
+### Self-hosting
+
+```bash
+npm ci && npm run build && npm start   # listens on port 3000
+```
+
+- A Node.js server is required: `next/image` optimises images on request, so a
+  plain static export won't serve them.
+- If a proxy or CDN sits in front, forward the `Accept` header — Next uses it to
+  choose AVIF or WebP.
+
+## Licences
+
+Code © Umar Akram. Archivo is by Omnibus-Type, licensed under the
+[SIL Open Font License 1.1](https://openfontlicense.org).

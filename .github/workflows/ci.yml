@@ -30,12 +30,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # next-env.d.ts and the route types are generated (and gitignored), so
-      # create them before checking types against them.
+      # Generates next-env.d.ts and the route types (both gitignored), then
+      # checks types against them. Same command the README documents.
       - name: Typecheck
-        run: |
-          npx next typegen
-          npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Build
         run: npm run build
