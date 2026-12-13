@@ -1,14 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import { m, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
 import { hero, identity } from "@/lib/content";
 import { Container } from "@/components/primitives/Container";
 import { Numeral } from "@/components/primitives/Numeral";
-import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
 import { HeroNameLine } from "@/components/motion/HeroNameLine";
-
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+import { EASE_SOFT, enterStyle } from "@/components/motion/enter";
 
 /**
  * The entire page-load choreography, in one table.
@@ -19,10 +18,9 @@ const EASE_OUT = [0.16, 1, 0.3, 1] as const;
  * budget checkable — see the assertion at the bottom of this file. The last
  * element is timed to land exactly on HERO_BUDGET.
  *
- * Reduced motion is handled globally by MotionConfig reducedMotion="user" in
- * MotionProvider: every entrance below collapses to a plain opacity change,
- * and the CSS half (dot pulse, hovers, theme cross-fade) is cut by the
- * prefers-reduced-motion block in globals.css.
+ * Every entrance is a CSS animation timed from this table (see enter.ts), so
+ * the hero is drawn with the first paint rather than after hydration. Under
+ * prefers-reduced-motion the entrances are skipped and content is shown as-is.
  */
 const HERO_BUDGET = 1.2;
 const HERO = {
@@ -104,7 +102,10 @@ function Portrait({ align = "right", delay }: { align?: "right" | "center"; dela
           fetchPriority="high"
         />
       </div>
-      <RevealOnScroll mount delay={delay} duration={HERO.caption.duration} y={10}>
+      <div
+        className="enter"
+        style={enterStyle({ delay, duration: HERO.caption.duration, from: "translateY(10px)", ease: EASE_SOFT })}
+      >
         {/* Role and location get a line each. On desktop the caption shrink-
             wraps (w-max) and hangs off the portrait's right edge rather than
             wrapping inside it — at md the frame is only ~170px wide, far too
@@ -117,7 +118,7 @@ function Portrait({ align = "right", delay }: { align?: "right" | "center"; dela
           <span className="block">{identity.role}</span>
           <span className="block">{identity.location}</span>
         </figcaption>
-      </RevealOnScroll>
+      </div>
     </figure>
   );
 }
@@ -130,6 +131,18 @@ export function Hero() {
   const [firstName = "", ...rest] = identity.name.trim().split(/\s+/);
   const lastName = rest.join(" ");
   const depth = useHeroDepth();
+
+  // CSS animations restart whenever an element goes from display:none to
+  // shown — which happens to one of the two portraits each time the viewport
+  // crosses 768px (e.g. rotating a phone). Once the entrance budget has passed,
+  // switch the entrance animations off so anything shown later just appears.
+  useEffect(() => {
+    const t = window.setTimeout(
+      () => document.documentElement.classList.add("entrance-done"),
+      (HERO_BUDGET + 0.1) * 1000
+    );
+    return () => window.clearTimeout(t);
+  }, []);
 
   // The wordmark's one accent: a thin rule under the "R" of the last line
   // (AKRAM today). Derived rather than hardcoded so it survives a change to
@@ -153,16 +166,12 @@ export function Hero() {
       // composition — wordmark through CTAs — resolves above the fold.
       className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-base text-primary md:min-h-[calc(100svh-5rem)]"
     >
-      {/* The entrance opacity lives on this wrapper and the texture's own
-          --grid-opacity on the child. Animating one element would have
-          framer's inline opacity:1 overwrite the class and slam the grid to
-          full strength; nesting multiplies the two instead. */}
+      {/* The entrance fade lives on this wrapper and the texture's own
+          --grid-opacity on the child, so the two multiply instead of the
+          entrance overriding the texture's low opacity. */}
       <m.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: HERO.grid.duration, delay: HERO.grid.delay, ease: EASE_OUT }}
-        style={{ x: gridX, y: gridY }}
-        className="pointer-events-none absolute inset-0"
+        style={{ x: gridX, y: gridY, ...enterStyle(HERO.grid) }}
+        className="enter-fade pointer-events-none absolute inset-0"
         aria-hidden="true"
       >
         <div className="bg-grid absolute inset-0" />
@@ -176,27 +185,22 @@ export function Hero() {
 
       <Container className="relative z-10 py-12 md:py-16">
         {/* The label enters from the left; everything below it rises. */}
-        <RevealOnScroll
-          mount
-          delay={HERO.label.delay}
-          duration={HERO.label.duration}
-          x={-20}
-          className="mb-10 flex items-center gap-4 md:mb-14"
+        <div
+          className="enter mb-10 flex items-center gap-4 md:mb-14"
+          style={enterStyle({ ...HERO.label, from: "translateX(-20px)", ease: EASE_SOFT })}
         >
           <Numeral n={1} boxed />
           <span className="text-[0.6875rem] uppercase tracking-[0.35em] text-tertiary">Introduction</span>
           <span aria-hidden="true" className="h-px w-16 bg-strong md:w-24" />
-        </RevealOnScroll>
+        </div>
 
         {/* Mobile: portrait sits above the wordmark, centered, no overlap. */}
-        <m.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: HERO.portrait.duration, delay: HERO.portrait.delay, ease: EASE_OUT }}
-          className="mx-auto mb-10 w-[62%] max-w-[230px] md:hidden"
+        <div
+          className="enter mx-auto mb-10 w-[62%] max-w-[230px] md:hidden"
+          style={enterStyle({ ...HERO.portrait, from: "scale(0.95)" })}
         >
           <Portrait align="center" delay={HERO.caption.delay} />
-        </m.div>
+        </div>
 
         {/* The wordmark and the portrait are flex siblings, NOT overlaid grid
             items. That is the whole fix: the portrait is laid out immediately
@@ -248,15 +252,11 @@ export function Hero() {
           <div
             className={`hidden w-[22vw] max-w-[320px] shrink-0 translate-y-[14%] md:block ${PORTRAIT_OVERLAP}`}
           >
-            <m.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: HERO.portrait.duration, delay: HERO.portrait.delay, ease: EASE_OUT }}
-            >
+            <div className="enter" style={enterStyle({ ...HERO.portrait, from: "scale(0.95)" })}>
               <m.div style={{ x: portraitX, y: portraitY }}>
                 <Portrait delay={HERO.caption.delay} />
               </m.div>
-            </m.div>
+            </div>
           </div>
         </div>
 
@@ -264,26 +264,23 @@ export function Hero() {
             territory at any breakpoint, however the copy reflows. */}
         <div className="mt-16 grid grid-cols-12 md:mt-24">
           <div className="col-span-12 md:col-span-8 lg:col-span-7">
-            <RevealOnScroll mount delay={HERO.subtitle.delay} duration={HERO.subtitle.duration} y={20}>
+            <div className="enter" style={enterStyle({ ...HERO.subtitle, from: "translateY(20px)", ease: EASE_SOFT })}>
               {/* One colour for the whole line — eyebrow and headline are a
                   single text run on purpose. Do not re-split this. */}
               <p className="balance text-xl font-medium leading-[1.15] text-primary sm:text-2xl md:text-3xl lg:text-4xl">
                 {hero.eyebrow} {hero.headline}
               </p>
-            </RevealOnScroll>
+            </div>
 
-            <RevealOnScroll
-              mount
-              delay={HERO.description.delay}
-              duration={HERO.description.duration}
-              y={20}
-              className="mt-6 max-w-lg md:mt-8"
+            <div
+              className="enter mt-6 max-w-lg md:mt-8"
+              style={enterStyle({ ...HERO.description, from: "translateY(20px)", ease: EASE_SOFT })}
             >
               <p className="text-base leading-relaxed text-secondary md:text-lg">{hero.supporting}</p>
-            </RevealOnScroll>
+            </div>
 
             <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5">
-              <RevealOnScroll mount delay={HERO.ctaPrimary.delay} duration={HERO.ctaPrimary.duration} y={20}>
+              <div className="enter" style={enterStyle({ ...HERO.ctaPrimary, from: "translateY(20px)", ease: EASE_SOFT })}>
                 <a
                   href={hero.ctaHref}
                   className="group -my-2.5 inline-flex cursor-pointer items-center gap-3 py-2.5 text-base font-bold uppercase tracking-wide text-primary transition-[color,transform] duration-200 ease-out hover:text-primary-hover active:scale-[0.98] md:text-lg"
@@ -304,9 +301,9 @@ export function Hero() {
                     &rarr;
                   </span>
                 </a>
-              </RevealOnScroll>
+              </div>
 
-              <RevealOnScroll mount delay={HERO.ctaSecondary.delay} duration={HERO.ctaSecondary.duration} y={20}>
+              <div className="enter" style={enterStyle({ ...HERO.ctaSecondary, from: "translateY(20px)", ease: EASE_SOFT })}>
                 <a
                   href="#contact"
                   className="group relative -my-2 inline-block cursor-pointer py-2 text-sm font-medium uppercase tracking-wide text-secondary transition-colors duration-200 ease-out hover:text-primary active:scale-[0.98]"
@@ -317,18 +314,15 @@ export function Hero() {
                     className="absolute bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-200 ease-out pointer-fine:group-hover:scale-x-100 group-focus-visible:scale-x-100"
                   />
                 </a>
-              </RevealOnScroll>
+              </div>
 
-              <RevealOnScroll
-                mount
-                delay={HERO.availability.delay}
-                duration={HERO.availability.duration}
-                y={20}
-                className="flex items-center gap-2 text-xs uppercase tracking-widest text-tertiary"
+              <div
+                className="enter flex items-center gap-2 text-xs uppercase tracking-widest text-tertiary"
+                style={enterStyle({ ...HERO.availability, from: "translateY(20px)", ease: EASE_SOFT })}
               >
                 <span className="status-dot" aria-hidden="true" />
                 {hero.availability}
-              </RevealOnScroll>
+              </div>
             </div>
           </div>
         </div>

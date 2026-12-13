@@ -6,6 +6,7 @@ import { identity, hero } from "@/lib/content";
 import { Container } from "@/components/primitives/Container";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { useFocusTrap } from "@/components/motion/useFocusTrap";
+import { EASE_SOFT, enterStyle } from "@/components/motion/enter";
 
 const links = [
   { label: "About", href: "#about" },
@@ -107,12 +108,12 @@ export function Nav() {
   }, []);
 
   return (
-    <m.header
+    <header
       ref={headerRef}
-      initial={{ opacity: 0, y: -12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className={`sticky top-0 z-40 border-b border-subtle bg-base/80 text-primary backdrop-blur-xl backdrop-saturate-150 ${
+      // Entrance is CSS, not framer, so the header is drawn with the first
+      // paint instead of after hydration (see enter.ts).
+      style={enterStyle({ delay: 0, duration: 0.4, from: "translateY(-12px)", ease: EASE_SOFT })}
+      className={`enter sticky top-0 z-40 border-b border-subtle bg-base/80 text-primary backdrop-blur-xl backdrop-saturate-150 ${
         scrolled ? "h-14 md:h-16" : "h-16 md:h-20"
       }`}
     >
@@ -210,6 +211,6 @@ export function Nav() {
           )}
         </AnimatePresence>
       </div>
-    </m.header>
+    </header>
   );
 }

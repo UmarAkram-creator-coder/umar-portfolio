@@ -220,6 +220,74 @@ button:focus-visible,
 }
 
 /* ---------------------------------------------------------------------------
+   Above-the-fold entrances (hero + header). See src/components/motion/enter.ts
+   for why these are CSS rather than framer-motion.
+
+   Only a `from` keyframe: each element animates from the given state to its
+   own resting style. `backwards` fill holds the `from` state through the
+   delay and leaves nothing behind afterwards, so framer's inline parallax
+   transforms on the same elements are untouched once the entrance is over.
+--------------------------------------------------------------------------- */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: var(--enter-from, none);
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes enter-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.enter,
+.enter-fade,
+.enter-rule {
+  animation-duration: var(--enter-dur, 0.5s);
+  animation-timing-function: var(--enter-ease, cubic-bezier(0.16, 1, 0.3, 1));
+  animation-delay: var(--enter-delay, 0s);
+  animation-fill-mode: backwards;
+}
+
+.enter {
+  animation-name: enter;
+}
+
+.enter-fade {
+  animation-name: enter-fade;
+}
+
+.enter-rule {
+  animation-name: enter-rule;
+}
+
+/* After the first-paint entrance (Hero adds .entrance-done once its timing
+   budget has passed): never replay. Without this, the portrait that appears
+   when the viewport crosses 768px would re-run its delayed entrance. */
+.entrance-done .enter,
+.entrance-done .enter-fade,
+.entrance-done .enter-rule {
+  animation-name: none;
+}
+
+/* Reduced motion: no entrance at all — content is simply there. (The blanket
+   rule below only shortens durations; delays would still hide things.) */
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .enter-fade,
+  .enter-rule {
+    animation-name: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Theme-switch cross-fade.
 
    Added to <html> by ThemeToggle for the duration of a switch, then removed.
