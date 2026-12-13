@@ -8,6 +8,35 @@ import { Numeral } from "@/components/primitives/Numeral";
 import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
 import { Lightbox } from "@/components/motion/Lightbox";
 
+// An outbound project link: "Live site ↗" / "Source ↗". The visible label is
+// short; the accessible name adds the project and the new-tab warning. It is
+// an explicit aria-label (starting with the visible text, so voice control
+// still matches it): building it from hidden child text made Chrome insert a
+// stray space ("Live site : Project"), since the link is a flex container.
+function ProjectLink({ href, label, project }: { href: string; label: string; project: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${label}: ${project} (opens in a new tab)`}
+      className="group/link relative inline-flex items-center gap-1.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-primary transition-colors duration-200 hover:text-accent"
+    >
+      {label}
+      <span
+        aria-hidden="true"
+        className="text-accent transition-transform duration-200 ease-out pointer-fine:group-hover/link:-translate-y-0.5 pointer-fine:group-hover/link:translate-x-0.5"
+      >
+        &#8599;
+      </span>
+      <span
+        aria-hidden="true"
+        className="absolute bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-200 ease-out pointer-fine:group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100"
+      />
+    </a>
+  );
+}
+
 export function ProjectCard({
   project,
   index,
@@ -19,6 +48,9 @@ export function ProjectCard({
 }) {
   const [open, setOpen] = useState(false);
   const isCaseStudy = Boolean(project.what);
+  // The title only promises a click (underline + arrow on hover) when it
+  // really goes somewhere: the live site.
+  const linked = Boolean(project.liveUrl);
   const cardDelay = 0.1 + index * 0.1;
 
   // Deliberate three-tier scale across the Work section: the featured piece
@@ -52,7 +84,11 @@ export function ProjectCard({
             n={index + 1}
             className={`-mt-1 block transition-transform duration-300 pointer-fine:group-hover:translate-x-[3px] ${numeralSize}`}
           />
-          <div className="flex items-start gap-2 pt-2 md:pt-4">
+          {/* When linked, the underline and arrow respond to the title link
+              itself (hovered or keyboard-focused, via :has on this row), not to
+              hovering anywhere on the card. The link is stretched over the whole
+              heading block so the hit area matches what lights up. */}
+          <div className={`flex items-start gap-2 pt-2 md:pt-4 ${linked ? "group/title" : ""}`}>
             <div className="transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] pointer-fine:group-hover:translate-x-[4px]">
               {!isCaseStudy && (
                 <p className="text-xs uppercase tracking-widest text-accent font-bold mb-1">Graphic Design</p>
@@ -60,16 +96,36 @@ export function ProjectCard({
               <h3
                 className={`relative inline-block font-black uppercase tracking-tight balance leading-none text-primary ${titleSize}`}
               >
-                {project.name}
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 -bottom-1.5 h-[3px] w-12 origin-left scale-x-0 bg-accent opacity-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] pointer-fine:group-hover:scale-x-100 pointer-fine:group-hover:opacity-100"
-                />
+                {linked ? (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="after:absolute after:inset-0 after:content-['']"
+                  >
+                    {project.name}
+                    <span className="sr-only"> (live site, opens in a new tab)</span>
+                  </a>
+                ) : (
+                  project.name
+                )}
+                {linked && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 -bottom-1.5 h-[3px] w-12 origin-left scale-x-0 bg-accent opacity-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] pointer-fine:group-has-[a:hover]/title:scale-x-100 pointer-fine:group-has-[a:hover]/title:opacity-100 group-has-[a:focus-visible]/title:scale-x-100 group-has-[a:focus-visible]/title:opacity-100"
+                  />
+                )}
               </h3>
             </div>
+            {/* Kept in the layout even when unlinked (invisible either way at
+                rest): it reserves the same width, so titles wrap identically. */}
             <span
               aria-hidden="true"
-              className="hidden md:inline-block -translate-x-1.5 text-accent opacity-0 transition-[opacity,transform] duration-300 pointer-fine:group-hover:translate-x-0 pointer-fine:group-hover:opacity-100"
+              className={`hidden md:inline-block -translate-x-1.5 text-accent opacity-0 transition-[opacity,transform] duration-300 ${
+                linked
+                  ? "pointer-fine:group-has-[a:hover]/title:translate-x-0 pointer-fine:group-has-[a:hover]/title:opacity-100 group-has-[a:focus-visible]/title:translate-x-0 group-has-[a:focus-visible]/title:opacity-100"
+                  : ""
+              }`}
             >
               &rarr;
             </span>
@@ -179,6 +235,12 @@ export function ProjectCard({
                 <p className="text-sm leading-relaxed text-secondary">{project.note}</p>
               </div>
             )
+          )}
+          {(project.liveUrl || project.repoUrl) && (
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1">
+              {project.liveUrl && <ProjectLink href={project.liveUrl} label="Live site" project={project.name} />}
+              {project.repoUrl && <ProjectLink href={project.repoUrl} label="Source" project={project.name} />}
+            </div>
           )}
         </div>
       </div>
