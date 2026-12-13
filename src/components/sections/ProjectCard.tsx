@@ -81,7 +81,7 @@ export function ProjectCard({
           type="button"
           onClick={() => setOpen(true)}
           aria-label={`Enlarge: ${project.imageAlt}`}
-          className={`relative block w-full overflow-hidden rounded-[4px] border border-subtle bg-base transition-[transform,border-color] duration-[400ms] ease-out pointer-fine:group-hover:scale-[1.01] pointer-fine:group-hover:border-strong ${
+          className={`group/plate relative block w-full overflow-hidden rounded-[4px] border border-subtle bg-base transition-[transform,border-color] duration-[400ms] ease-out pointer-fine:group-hover:scale-[1.01] pointer-fine:group-hover:border-strong ${
             // The logo artwork is a 1:1 square — at full row width that renders
             // taller than the viewport itself (measured: 1304px at 1440px wide,
             // 145% of viewport height). Capping the width keeps it a genuine
@@ -120,9 +120,13 @@ export function ProjectCard({
             transition={{ duration: 1, delay: cardDelay + 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0 origin-right bg-base"
           />
+          {/* "This opens" cue. Mouse: revealed on hover, as before. Touch
+              devices have no hover, so it is shown at rest there; keyboard
+              users get it when the image button has focus. aria-hidden because
+              the button's own label ("Enlarge: ...") already says it. */}
           <span
             aria-hidden="true"
-            className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wide bg-elevated border border-subtle text-primary px-2 py-1 opacity-0 translate-y-1 transition-[opacity,transform] duration-300 pointer-fine:group-hover:opacity-100 pointer-fine:group-hover:translate-y-0"
+            className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wide bg-elevated border border-subtle text-primary px-2 py-1 opacity-0 translate-y-1 transition-[opacity,transform] duration-300 pointer-fine:group-hover:opacity-100 pointer-fine:group-hover:translate-y-0 pointer-coarse:opacity-100 pointer-coarse:translate-y-0 group-focus-visible/plate:opacity-100 group-focus-visible/plate:translate-y-0"
           >
             Enlarge <span className="transition-transform duration-300 pointer-fine:group-hover:translate-x-0.5">&rarr;</span>
           </span>
