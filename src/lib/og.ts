@@ -25,5 +25,6 @@ export const ogColors = {
   primary: "#f5f1ea",
   secondary: "#a8a29e",
   tertiary: "#857e76",
-  accent: "#ff4438",
+  // The brand red itself (--accent-fill), as used for the hero's "R" rule.
+  accent: "#c42222",
 };

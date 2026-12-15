@@ -50,13 +50,15 @@ export function HeroNameLine({
           {i === accentIndex && (
             <span
               aria-hidden="true"
-              // Uses --accent, so it deepens to #DC2626 on light ground automatically.
+              // Uses --accent-fill: the exact brand red #C42222 in both themes,
+              // matching the share card. As a 3px graphic it only needs 3:1,
+              // which it clears on both dark surfaces (3.39 / 3.16).
               // "R" at weight 900 has a 0.829em advance, ~0.70em of which is
               // ink. Insetting 0.07em a side keeps the rule inside the
               // letterform rather than spanning its advance width. `bottom` is
               // in em so the gap below the baseline holds at every clamp()
               // size, and the rule stays a hairline 3px at any scale.
-              className="enter-rule absolute inset-x-[0.07em] bottom-[0.025em] h-[3px] origin-left bg-accent"
+              className="enter-rule absolute inset-x-[0.07em] bottom-[0.025em] h-[3px] origin-left bg-accent-fill"
               style={enterStyle({ delay: delay + text.length * LETTER_STAGGER + 0.08, duration: accentDuration })}
             />
           )}

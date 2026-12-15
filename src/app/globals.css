@@ -28,6 +28,7 @@
 
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-fill: var(--accent-fill);
   --color-on-accent: var(--on-accent);
 
   /* The lightbox scrim is the one surface that stays dark in both themes — it
@@ -59,12 +60,21 @@
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.15);
 
-  --accent: #ff4438;
-  --accent-hover: #ff6b5f;
-  --accent-glow: rgba(255, 68, 56, 0.25);
-  /* Dark text on the bright red: #FAFAFA over #FF4438 is only 3.4:1, which
-     fails AA for the 14px bold button label. Near-black measures 5.8:1. */
-  --on-accent: #0a0a0a;
+  /* The brand red is #C42222 in both themes. On near-black it measures only
+     3.39:1 (#0A0A0A) and 3.16:1 (#141414): fine for solid fills and thin
+     rules (3:1), too low for small red text (4.5:1). So there are two tokens:
+     - --accent-fill: the exact brand red, for solid surfaces (button, skip
+       link, selection) and the signature rule under the "R".
+     - --accent: red TEXT, rules next to text, dots. In dark mode this is a
+       lighter shade of the same 0° hue, #E34848: 4.98:1 / 4.64:1, mirroring
+       light mode's 5.12:1 / 4.68:1. */
+  --accent: #e34848;
+  --accent-hover: #eb5a5a;
+  --accent-fill: #c42222;
+  --accent-glow: rgba(196, 34, 34, 0.3);
+  /* White on #C42222 is 5.83:1, so the button and selection read the same in
+     both themes. */
+  --on-accent: #ffffff;
 
   --portrait-wash: rgba(255, 255, 255, 0.02);
   --portrait-border: 1px solid var(--border-subtle);
@@ -98,9 +108,11 @@
   --border-subtle: rgba(0, 0, 0, 0.06);
   --border-strong: rgba(0, 0, 0, 0.12);
 
-  --accent: #dc2626;
+  --accent: #c42222;
   --accent-hover: #b91c1c;
-  --accent-glow: rgba(220, 38, 38, 0.08);
+  --accent-fill: #c42222;
+  --accent-glow: rgba(196, 34, 34, 0.08);
+  /* White on the red is intentional (buttons, skip link, selection): 5.83:1. */
   --on-accent: #ffffff;
 
   /* Opaque, and one step above the page rather than a 2% tint. Two jobs:
@@ -133,11 +145,8 @@ html {
 }
 
 ::selection {
-  background: var(--accent);
-  /* Spec'd as white in both themes. That is exactly --on-accent in light
-     (#FFFFFF, 4.83:1), but white on the dark theme's brighter #FF4438 is only
-     3.42:1, so dark mode takes the near-black instead at 5.78:1. Selected text
-     is still text; it should not be the one thing that fails AA. */
+  /* The exact brand red with white text in both themes: 5.83:1. */
+  background: var(--accent-fill);
   color: var(--on-accent);
 }
 
@@ -184,7 +193,7 @@ button:focus-visible,
    light mode can remove it from the paint entirely instead of relying on a
    zero-opacity element still being composited. */
 .hero-bloom {
-  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+  background: radial-gradient(circle, var(--accent-fill) 0%, transparent 70%);
   opacity: var(--hero-glow-opacity);
 }
 

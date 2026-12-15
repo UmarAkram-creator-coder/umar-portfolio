@@ -22,7 +22,7 @@ export function Button({ variant = "primary", className = "", children, ...props
 
   return (
     <a
-      className={`group inline-flex items-center gap-3 bg-accent text-on-accent px-7 py-4 text-sm font-bold uppercase tracking-wide transition-[transform,opacity] duration-[350ms] pointer-fine:hover:-translate-y-0.5 pointer-fine:hover:opacity-90 active:scale-[0.99] active:translate-y-px ${className}`}
+      className={`group inline-flex items-center gap-3 bg-accent-fill text-on-accent px-7 py-4 text-sm font-bold uppercase tracking-wide transition-[transform,opacity] duration-[350ms] pointer-fine:hover:-translate-y-0.5 pointer-fine:hover:opacity-90 active:scale-[0.99] active:translate-y-px ${className}`}
       {...props}
     >
       {children}
