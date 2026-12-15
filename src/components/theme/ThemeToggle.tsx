@@ -63,8 +63,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
+      // The label names the action, so there is no aria-pressed: a pressed
+      // state on top of a label that flips gives two conflicting signals.
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      aria-pressed={theme === "dark"}
       className={`relative h-11 w-11 flex items-center justify-center text-primary hover:text-accent transition-colors ${className}`}
     >
       <svg

@@ -67,6 +67,7 @@ src/
     page.tsx              The page — composes the sections
     globals.css           Design tokens (both themes), textures, keyframes
     opengraph-image.tsx   Share card, generated at build time
+    icon.tsx              Browser-tab icon, generated at build time
     apple-icon.tsx        Home-screen icon, generated at build time
     manifest.ts  robots.ts  sitemap.ts
   components/

@@ -195,6 +195,7 @@ export function Nav() {
                     key={l.href}
                     ref={i === 0 ? firstLinkRef : undefined}
                     href={l.href}
+                    aria-current={active === l.href ? "location" : undefined}
                     onClick={() => {
                       // Let the browser move focus to the link target as it
                       // normally would, rather than snapping back to the hamburger.
