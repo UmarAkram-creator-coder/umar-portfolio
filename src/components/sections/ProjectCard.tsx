@@ -164,7 +164,13 @@ export function ProjectCard({
                 fill
                 // Featured card is capped at max-w-[640px] above, so it never needs more
                 // than 640 CSS px; declaring 1200px made Next serve ~4x the pixels.
-                sizes={featured ? "(min-width: 768px) 640px, 100vw" : "(min-width: 768px) 600px, 100vw"}
+                // Half-width cards only pair up from lg (see Work.tsx); below
+                // that they are full width.
+                sizes={
+                  featured
+                    ? "(min-width: 768px) 640px, 100vw"
+                    : "(min-width: 1024px) 600px, (min-width: 768px) calc(100vw - 96px), 100vw"
+                }
                 className="object-contain"
               />
             </div>

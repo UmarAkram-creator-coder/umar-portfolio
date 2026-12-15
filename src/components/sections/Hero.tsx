@@ -103,16 +103,23 @@ function Portrait({ align = "right", delay }: { align?: "right" | "center"; dela
         />
       </div>
       <div
-        className="enter"
+        className={align === "right" ? "enter flex justify-end" : "enter"}
         style={enterStyle({ delay, duration: HERO.caption.duration, from: "translateY(10px)", ease: EASE_SOFT })}
       >
         {/* Role and location get a line each. On desktop the caption shrink-
             wraps (w-max) and hangs off the portrait's right edge rather than
             wrapping inside it — at md the frame is only ~170px wide, far too
-            narrow to hold the role on one line. */}
+            narrow to hold the role on one line.
+
+            The right edge is pinned with flex justify-end, not ml-auto: when
+            a block box is wider than its container, auto margins resolve to 0
+            and the excess spills out to the RIGHT, so below ~1250px the
+            caption slid past the portrait and off the section (clipped by its
+            overflow-hidden at 768). An end-justified flex item overflows on
+            the start side instead, so it extends left, below the wordmark. */}
         <figcaption
           className={`mt-4 text-[0.625rem] uppercase leading-[1.7] tracking-[0.18em] text-tertiary ${
-            align === "right" ? "ml-auto w-max whitespace-nowrap text-right" : "text-center"
+            align === "right" ? "w-max whitespace-nowrap text-right" : "text-center"
           }`}
         >
           <span className="block">{identity.role}</span>

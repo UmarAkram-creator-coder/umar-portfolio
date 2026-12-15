@@ -62,7 +62,12 @@ export function Services() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, margin: "-80px 0px" }}
                   transition={{ duration: 0.5, delay: rowDelay + 0.05, ease: [0.22, 1, 0.36, 1] }}
-                  className="col-span-10 md:col-span-4 text-2xl md:text-4xl font-bold uppercase tracking-tight"
+                  // Title/description split: 6/5 columns from md, the original
+                  // 4/7 from xl. At 36px the longest single word, IMPLEMENTATION,
+                  // is ~316px and cannot wrap; four columns are only 208px at
+                  // 768 and 293px at 1024, so it ran into the description.
+                  // Six columns are 324px at 768, and four are 379px+ from 1280.
+                  className="col-span-10 md:col-span-6 xl:col-span-4 text-2xl md:text-4xl font-bold uppercase tracking-tight"
                   data-reveal=""
                 >
                   <span className="relative inline-block">
@@ -78,7 +83,9 @@ export function Services() {
                   whileInView={{ opacity: 1 }}
                   viewport={{ once: true, margin: "-80px 0px" }}
                   transition={{ duration: 0.5, delay: rowDelay + 0.1 }}
-                  className="hidden md:block col-span-7"
+                  // Mobile: its own line under the title, aligned with it
+                  // (columns 3-12). From md it sits beside the title as before.
+                  className="col-span-10 col-start-3 mt-3 md:col-span-5 md:col-start-auto md:mt-0 xl:col-span-7"
                   data-reveal=""
                 >
                   <span className="inline-block text-sm leading-relaxed text-secondary transition-colors duration-200 group-hover:text-primary">

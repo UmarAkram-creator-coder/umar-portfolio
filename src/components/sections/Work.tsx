@@ -29,11 +29,16 @@ export function Work() {
           </RevealOnScroll>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-x-8 lg:gap-x-12 gap-y-16 md:gap-y-20">
+        {/* Cards 01 and 02 pair up from lg, not md. Their titles and numerals
+            step up to the md type tier at 768px, and in a half-width column
+            (320px at 768) the "01" + "PORTFOLIO" row needs 391px: an unbreakable
+            word, so it spilled under the "02". From 768 to 1023 they stack at
+            full width (672px+); the lg pair has 440px+ per card. */}
+        <div className="grid lg:grid-cols-2 gap-x-8 lg:gap-x-12 gap-y-16 md:gap-y-20">
           {first && <ProjectCard project={first} index={0} />}
           {second && <ProjectCard project={second} index={1} />}
           {third && (
-            <div className="md:col-span-2">
+            <div className="lg:col-span-2">
               <ProjectCard project={third} index={2} featured />
             </div>
           )}
