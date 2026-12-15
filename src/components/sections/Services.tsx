@@ -8,7 +8,7 @@ import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
 
 export function Services() {
   return (
-    <section id="services" aria-labelledby="services-heading" className="bg-base text-primary">
+    <section id="services" aria-labelledby="services-heading" className="bg-canvas text-primary">
       <Container className="py-20 md:py-32">
         <div className="grid grid-cols-12 gap-x-6 mb-14 md:mb-20">
           <RevealOnScroll x={-30} duration={0.6} className="col-span-12 md:col-span-3">

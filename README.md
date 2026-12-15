@@ -97,7 +97,7 @@ skills, projects, contact details and social links. Components only read from it
 
 Colours are CSS custom properties in `src/app/globals.css`: `:root` holds the
 dark theme, `[data-theme="light"]` the light one. Tailwind utilities map 1:1 to
-the tokens (`bg-base`, `bg-elevated`, `text-primary`, `text-secondary`,
+the tokens (`bg-canvas`, `bg-elevated`, `text-primary`, `text-secondary`,
 `text-tertiary`, `border-subtle`, `border-strong`, `text-accent`, …). If a token
 changes, re-check contrast — every text tier currently clears AA in both themes.
 `src/lib/og.ts` mirrors the dark palette for the generated images.

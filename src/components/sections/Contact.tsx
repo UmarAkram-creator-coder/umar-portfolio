@@ -6,7 +6,7 @@ import { Button } from "@/components/primitives/Button";
 
 export function Contact() {
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="bg-base text-primary">
+    <section id="contact" aria-labelledby="contact-heading" className="bg-canvas text-primary">
       <Container className="py-24 md:py-40">
         <RevealOnScroll x={-30} duration={0.6} className="flex items-center gap-3 md:gap-4 lg:gap-5 mb-10 md:mb-14">
           <Numeral n={5} boxed />

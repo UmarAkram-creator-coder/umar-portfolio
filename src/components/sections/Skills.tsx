@@ -4,7 +4,7 @@ import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
 
 export function Skills() {
   return (
-    <section id="skills" aria-labelledby="skills-heading" className="bg-base text-primary">
+    <section id="skills" aria-labelledby="skills-heading" className="bg-canvas text-primary">
       <Container className="pb-14 md:pb-20">
         <RevealOnScroll className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h2 id="skills-heading" className="text-xs uppercase tracking-widest text-tertiary mr-2">Built with</h2>

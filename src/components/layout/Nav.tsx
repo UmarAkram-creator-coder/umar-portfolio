@@ -113,7 +113,7 @@ export function Nav() {
       // Entrance is CSS, not framer, so the header is drawn with the first
       // paint instead of after hydration (see enter.ts).
       style={enterStyle({ delay: 0, duration: 0.4, from: "translateY(-12px)", ease: EASE_SOFT })}
-      className={`enter sticky top-0 z-40 border-b border-subtle bg-base/80 text-primary backdrop-blur-xl backdrop-saturate-150 ${
+      className={`enter sticky top-0 z-40 border-b border-subtle bg-canvas/80 text-primary backdrop-blur-xl backdrop-saturate-150 ${
         scrolled ? "h-14 md:h-16" : "h-16 md:h-20"
       }`}
     >

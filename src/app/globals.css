@@ -5,11 +5,17 @@
 
    Every utility resolves through a var(), so a utility never bakes in a value
    — the two themes below are the single place a colour is decided. Naming maps
-   1:1 onto the token names so `bg-base`, `text-primary`, `border-subtle` etc.
+   1:1 onto the token names so `bg-canvas`, `text-primary`, `border-subtle` etc.
    read the same in markup as they do here.
+
+   The page surface is "canvas", not "base": Tailwind already uses `text-base`
+   for its 1rem font size, and a colour named base made `text-base` set the
+   text colour to the page background as well, hiding text wherever it won
+   the cascade (the mobile menu's active link, Contact's note from md up).
+   Never name a colour after a font-size key (xs, sm, base, lg, xl, ...).
 --------------------------------------------------------------------------- */
 @theme {
-  --color-base: var(--bg-base);
+  --color-canvas: var(--bg-canvas);
   --color-elevated: var(--bg-elevated);
 
   --color-primary: var(--text-primary);
@@ -38,7 +44,7 @@
 :root {
   color-scheme: dark;
 
-  --bg-base: #0a0a0a;
+  --bg-canvas: #0a0a0a;
   --bg-elevated: #141414;
 
   --text-primary: #f5f1ea;
@@ -81,7 +87,7 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-base: #fafafa;
+  --bg-canvas: #fafafa;
   --bg-elevated: #ffffff;
 
   --text-primary: #0a0a0a;
@@ -122,7 +128,7 @@
 html {
   scroll-behavior: smooth;
   /* Keeps the overscroll area and any native scrollbar in the right theme. */
-  background-color: var(--bg-base);
+  background-color: var(--bg-canvas);
   scrollbar-color: var(--border-strong) transparent;
 }
 

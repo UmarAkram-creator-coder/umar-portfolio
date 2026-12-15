@@ -164,7 +164,7 @@ export function Hero() {
       onPointerLeave={depth.onPointerLeave}
       // Full viewport less the sticky nav (h-16 / md:h-20), so the whole
       // composition — wordmark through CTAs — resolves above the fold.
-      className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-base text-primary md:min-h-[calc(100svh-5rem)]"
+      className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-canvas text-primary md:min-h-[calc(100svh-5rem)]"
     >
       {/* The entrance fade lives on this wrapper and the texture's own
           --grid-opacity on the child, so the two multiply instead of the
