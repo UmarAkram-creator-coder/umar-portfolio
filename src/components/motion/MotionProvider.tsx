@@ -14,7 +14,30 @@ import { ReactNode } from "react";
 //
 // `strict` makes a stray `motion.*` throw in development instead of silently
 // pulling the full bundle back in.
-const loadFeatures = () => import("./motionFeatures").then((mod) => mod.default);
+//
+// It is also where the reveal fail-safe (REVEAL_INIT_SCRIPT in layout.tsx)
+// learns the outcome. LazyMotion only calls this after hydration, so a
+// resolved import means React is running AND the features are here: report
+// "ready", which cancels the fail-safe. If the import fails, LazyMotion has
+// no catch and no retry, and every reveal would stay hidden; disarm instead,
+// so the content is shown at rest.
+declare global {
+  interface Window {
+    __revealReady?: boolean;
+    __revealDisarm?: (reason: string) => void;
+  }
+}
+
+const loadFeatures = () =>
+  import("./motionFeatures")
+    .then((mod) => {
+      window.__revealReady = true;
+      return mod.default;
+    })
+    .catch((error: unknown) => {
+      window.__revealDisarm?.("import-error");
+      throw error;
+    });
 
 export function MotionProvider({ children }: { children: ReactNode }) {
   return (

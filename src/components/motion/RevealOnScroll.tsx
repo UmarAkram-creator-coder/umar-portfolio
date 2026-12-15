@@ -38,9 +38,16 @@ export function RevealOnScroll({
     <MotionTag
       initial={initial}
       whileInView={settled}
-      viewport={{ once: true, margin: "-100px" }}
+      // Vertical-only: a single "-100px" shrinks the observer's root on the
+      // left and right too, so anything narrow sitting outside the middle of
+      // the screen (on a 320px phone, outside a 120px centre strip) would never
+      // count as in view and would stay at opacity 0 for good.
+      viewport={{ once: true, margin: "-100px 0px" }}
       transition={transition}
       className={className}
+      // Shown in its resting state if the animation system never starts,
+      // JavaScript off included (globals.css, REVEAL_INIT_SCRIPT in layout.tsx).
+      data-reveal=""
     >
       {children}
     </MotionTag>

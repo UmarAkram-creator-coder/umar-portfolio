@@ -210,6 +210,32 @@ button:focus-visible,
   display: none;
 }
 
+/* Fallback for scroll reveals and overlays. framer-motion writes each
+   element's starting state (opacity 0, an offset, the image wipe's cover) into
+   the server HTML as inline styles, and only its lazily loaded features ever
+   move it on. The hidden state may apply only while <html> has .reveal-armed,
+   which REVEAL_INIT_SCRIPT in layout.tsx adds before first paint and removes
+   for good if the animation system can't start (no JavaScript, a script that
+   fails to load, the features import failing, no IntersectionObserver, or no
+   "ready" within the fail-safe time). Then everything is shown at rest. When
+   all is well the class stays and these rules never match. */
+html:not(.reveal-armed) [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html:not(.reveal-armed) [data-reveal="cover"] {
+  display: none !important;
+}
+
+/* When reveals are disarmed after the page is already showing (a failed
+   script, or the fail-safe timing out), let the released content fade in
+   rather than pop. Reduced-motion visitors get the global near-zero duration
+   below. Not used with JavaScript off: the attribute is never set there. */
+html[data-reveal-fallback] [data-reveal] {
+  transition: opacity 0.3s ease;
+}
+
 /* Availability indicator. Size is a token so light mode can size up without a
    breakpoint or a second element. */
 .status-dot {

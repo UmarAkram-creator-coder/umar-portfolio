@@ -22,9 +22,14 @@ Production: **https://umarakram.dev**
 - **Two designed themes.** Dark by default, light designed separately rather than
   inverted. The theme is set by a blocking inline script before first paint, so
   there is no flash of the wrong theme. All text tiers meet WCAG AA in both.
-- **First paint without JavaScript.** The hero and header entrances are CSS
-  animations, so the page is fully visible as soon as the HTML and CSS arrive,
-  and still renders with JavaScript disabled.
+- **Content never depends on the animations.** The hero and header entrances
+  are CSS animations, so the first screen is drawn as soon as the HTML and CSS
+  arrive. Scroll reveals below it may start hidden only while a class set by a
+  blocking head script says the animation system is expected to start; if it
+  can't (JavaScript disabled, a script that fails to load, the animation
+  features failing, no `IntersectionObserver`, or not ready within 4 seconds),
+  every section, image and overlay is shown at rest instead. Without JavaScript
+  the theme stays dark and the mobile menu and image lightbox don't open.
 - **Accessibility.** Skip link, labelled section landmarks, one heading per
   section, focus traps with focus restore in the mobile menu and lightbox,
   visible focus rings, `prefers-reduced-motion` respected everywhere.

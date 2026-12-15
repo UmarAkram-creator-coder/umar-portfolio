@@ -185,6 +185,9 @@ export function Nav() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.15 }}
               className="md:hidden border-t border-subtle bg-elevated text-primary"
+              // Mounts at opacity 0; if the animation system never starts it
+              // would open invisibly. Shown at rest then (globals.css).
+              data-reveal=""
             >
               <Container className="flex flex-col py-2">
                 {links.map((l, i) => (

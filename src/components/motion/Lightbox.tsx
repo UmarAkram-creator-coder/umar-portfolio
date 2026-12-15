@@ -51,6 +51,9 @@ export function Lightbox({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/95 p-6 md:p-12"
+          // Mounts at opacity 0; if the animation system never starts it
+          // would open invisibly. Shown at rest then (globals.css).
+          data-reveal=""
           onClick={onClose}
         >
           <button

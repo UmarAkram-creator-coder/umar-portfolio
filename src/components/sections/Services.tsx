@@ -32,6 +32,12 @@ export function Services() {
         <div className="border-t border-strong">
           {services.map((s, i) => {
             const rowDelay = 0.15 + i * 0.08;
+            // Row reveals wait until the row is 80px into the viewport
+            // vertically. The margin must be vertical-only: a single "-80px"
+            // shrinks the observer's root on the left and right too, and the
+            // numeral column sits inside that 80px left band (it starts at
+            // 24-48px, minus its -20px entrance offset) below ~1024px, so it
+            // never registered as in view and stayed at opacity 0.
             return (
               <div
                 key={s.name}
@@ -40,9 +46,12 @@ export function Services() {
                 <m.span
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-80px" }}
+                  viewport={{ once: true, margin: "-80px 0px" }}
                   transition={{ duration: 0.5, delay: rowDelay, ease: [0.22, 1, 0.36, 1] }}
                   className="col-span-2 md:col-span-1"
+                  // Shown in its resting state if the animation system never
+                  // starts, JavaScript off included (globals.css).
+                  data-reveal=""
                 >
                   <span className="tabular text-sm text-accent transition-[color,transform] duration-[400ms] pointer-fine:group-hover:text-accent-hover">
                     {String(i + 1).padStart(2, "0")}
@@ -51,9 +60,10 @@ export function Services() {
                 <m.h3
                   initial={{ opacity: 0, x: -10 }}
                   whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-80px" }}
+                  viewport={{ once: true, margin: "-80px 0px" }}
                   transition={{ duration: 0.5, delay: rowDelay + 0.05, ease: [0.22, 1, 0.36, 1] }}
                   className="col-span-10 md:col-span-4 text-2xl md:text-4xl font-bold uppercase tracking-tight"
+                  data-reveal=""
                 >
                   <span className="relative inline-block">
                     {s.name}
@@ -66,9 +76,10 @@ export function Services() {
                 <m.p
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
-                  viewport={{ once: true, margin: "-80px" }}
+                  viewport={{ once: true, margin: "-80px 0px" }}
                   transition={{ duration: 0.5, delay: rowDelay + 0.1 }}
                   className="hidden md:block col-span-7"
+                  data-reveal=""
                 >
                   <span className="inline-block text-sm leading-relaxed text-secondary transition-colors duration-200 group-hover:text-primary">
                     {s.description}

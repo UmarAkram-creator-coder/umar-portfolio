@@ -74,7 +74,10 @@ export function ProjectCard({
   // card reached the screen, so the wipe used to play partly off-screen; it
   // now starts just inside the viewport, in step with the card's own reveal.
   const imageRef = useRef<HTMLButtonElement>(null);
-  const showImage = useInView(imageRef, { once: true, margin: "-80px" });
+  // The margin is vertical-only ("-80px 0px"): a single "-80px" also trims 80px
+  // off the left and right of the viewport, which would leave a narrow plate
+  // outside that band covered by the wipe forever.
+  const showImage = useInView(imageRef, { once: true, margin: "-80px 0px" });
 
   return (
     <RevealOnScroll delay={cardDelay} duration={0.6} y={30}>
@@ -152,6 +155,7 @@ export function ProjectCard({
             animate={showImage ? { scale: 1 } : undefined}
             transition={{ duration: 1, delay: cardDelay + 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0"
+            data-reveal=""
           >
             <div className="relative h-full w-full transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] pointer-fine:group-hover:scale-[1.02]">
               <Image
@@ -175,6 +179,10 @@ export function ProjectCard({
             animate={showImage ? { scaleX: 0 } : undefined}
             transition={{ duration: 1, delay: cardDelay + 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0 origin-right bg-canvas"
+            // If the animation system never starts (JavaScript off included)
+            // the cover would never move off the image, so globals.css removes
+            // it (see the reveal fallback there).
+            data-reveal="cover"
           />
           {/* "This opens" cue. Mouse: revealed on hover, as before. Touch
               devices have no hover, so it is shown at rest there; keyboard
