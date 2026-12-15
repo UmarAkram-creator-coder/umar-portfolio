@@ -9,7 +9,7 @@ export function Button({ variant = "primary", className = "", children, ...props
   if (variant === "secondary") {
     return (
       <a
-        className={`group inline-flex items-center gap-3 text-base md:text-lg font-bold uppercase tracking-wide border-b-2 border-strong pb-1 transition-[color,border-color,transform] duration-200 hover:border-accent hover:text-accent active:scale-[0.98] ${className}`}
+        className={`group inline-flex items-center gap-3 text-base md:text-lg font-bold uppercase tracking-wide border-b-2 border-strong pb-1 transition-[color,border-color,transform] duration-200 hover:border-accent hover:text-primary-hover active:scale-[0.98] ${className}`}
         {...props}
       >
         {children}

@@ -58,7 +58,7 @@ export function Lightbox({
             type="button"
             onClick={onClose}
             aria-label="Close image"
-            className="absolute top-5 right-5 text-xs uppercase tracking-widest text-scrim-fg transition-colors duration-150 hover:text-accent border border-scrim-fg/40 px-3 py-2"
+            className="absolute top-5 right-5 text-xs uppercase tracking-widest text-scrim-fg transition-colors duration-150 hover:bg-scrim-fg hover:text-[#0a0a0a] border border-scrim-fg/40 px-3 py-2"
           >
             Close
           </button>

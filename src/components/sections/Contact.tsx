@@ -42,7 +42,7 @@ export function Contact() {
         <RevealOnScroll delay={0.54} className="mt-14 border-t border-subtle pt-10 flex flex-col gap-4">
           <a
             href={`mailto:${contact.email}`}
-            className="group relative flex items-baseline justify-between text-2xl md:text-4xl font-bold normal-case tracking-tight border-b border-subtle pb-4 transition-[color,transform] duration-300 hover:text-accent pointer-fine:hover:translate-x-[3px]"
+            className="group relative flex items-baseline justify-between text-2xl md:text-4xl font-bold normal-case tracking-tight border-b border-subtle pb-4 transition-[color,transform] duration-300 hover:text-primary-hover pointer-fine:hover:translate-x-[3px]"
           >
             <span>{contact.email}</span>
             <span aria-hidden="true" className="text-sm opacity-0 transition-opacity pointer-fine:group-hover:opacity-100">
@@ -52,7 +52,7 @@ export function Contact() {
           </a>
           <a
             href={`tel:${contact.phone}`}
-            className="group relative flex items-baseline justify-between text-2xl md:text-4xl font-bold uppercase tracking-tight py-2 -my-2 transition-[color,transform] duration-300 hover:text-accent pointer-fine:hover:translate-x-[3px]"
+            className="group relative flex items-baseline justify-between text-2xl md:text-4xl font-bold uppercase tracking-tight py-2 -my-2 transition-[color,transform] duration-300 hover:text-primary-hover pointer-fine:hover:translate-x-[3px]"
           >
             <span>{contact.phone}</span>
             <span aria-hidden="true" className="text-sm opacity-0 transition-opacity pointer-fine:group-hover:opacity-100">

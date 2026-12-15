@@ -1,4 +1,4 @@
-import { about, identity, hero } from "@/lib/content";
+import { about, identity } from "@/lib/content";
 import { Container } from "@/components/primitives/Container";
 import { Numeral } from "@/components/primitives/Numeral";
 import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
@@ -20,10 +20,8 @@ export function About() {
                 <dt className="text-tertiary">Based in</dt>
                 <dd className="mt-0.5">{identity.location}</dd>
               </div>
-              <div>
-                <dt className="text-tertiary">Status</dt>
-                <dd className="mt-0.5 text-accent font-bold">{hero.availability}</dd>
-              </div>
+              {/* Availability is stated in the nav (lg+), the hero and Contact;
+                  a fourth copy here was one too many. */}
             </dl>
           </RevealOnScroll>
 

@@ -231,6 +231,12 @@ button:focus-visible,
   }
 }
 
+/* The nav's copy holds still: at lg the nav dot and the hero dot are both
+   above the fold, and two pulsing red dots compete. Only the hero one breathes. */
+.status-dot--static {
+  animation: none;
+}
+
 @keyframes status-pulse {
   0%,
   100% {

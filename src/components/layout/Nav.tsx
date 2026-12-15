@@ -146,8 +146,11 @@ export function Nav() {
               />
             </a>
           ))}
-          <span className="flex items-center gap-2 text-xs uppercase tracking-wide text-secondary">
-            <span className="status-dot" aria-hidden="true" />
+          {/* From lg only: at 768-1023 the bar has no room for it, and the
+              badge wrapped onto three lines and the name onto two. The hero
+              states the same availability just below the header. */}
+          <span className="hidden lg:flex items-center gap-2 text-xs uppercase tracking-wide text-secondary">
+            <span className="status-dot status-dot--static" aria-hidden="true" />
             {hero.availability}
           </span>
           <ThemeToggle />

@@ -20,12 +20,12 @@ function ProjectLink({ href, label, project }: { href: string; label: string; pr
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${label}: ${project} (opens in a new tab)`}
-      className="group/link relative inline-flex items-center gap-1.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-primary transition-colors duration-200 hover:text-accent"
+      className="group/link relative inline-flex items-center gap-1.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-primary transition-colors duration-200 hover:text-primary-hover"
     >
       {label}
       <span
         aria-hidden="true"
-        className="text-accent transition-transform duration-200 ease-out pointer-fine:group-hover/link:-translate-y-0.5 pointer-fine:group-hover/link:translate-x-0.5"
+        className="transition-[color,transform] duration-200 ease-out group-hover/link:text-accent group-focus-visible/link:text-accent pointer-fine:group-hover/link:-translate-y-0.5 pointer-fine:group-hover/link:translate-x-0.5"
       >
         &#8599;
       </span>
@@ -194,7 +194,7 @@ export function ProjectCard({
               <div className={featured ? "col-span-12 md:col-span-7" : ""}>
                 {project.why && (
                   <div className="border-l-2 border-accent pl-4 mb-5 transition-transform duration-300 pointer-fine:group-hover:translate-x-[3px]">
-                    <p className="text-[11px] uppercase tracking-widest text-accent font-bold mb-2">The brief</p>
+                    <p className="text-[11px] uppercase tracking-widest text-tertiary font-bold mb-2">The brief</p>
                     <p className="text-lg md:text-xl font-medium leading-snug text-primary balance">
                       {project.why}
                     </p>
@@ -220,7 +220,7 @@ export function ProjectCard({
                   </p>
                 )}
                 {project.features && project.features.length > 0 && (
-                  <ul className="mt-4 text-sm text-secondary space-y-1 list-disc list-inside marker:text-accent">
+                  <ul className="mt-4 text-sm text-secondary space-y-1 list-disc list-inside marker:text-tertiary">
                     {project.features.map((f) => (
                       <li key={f}>{f}</li>
                     ))}
@@ -231,7 +231,7 @@ export function ProjectCard({
           ) : (
             project.note && (
               <div className="border-l-2 border-accent pl-4 max-w-xl">
-                <p className="text-[11px] uppercase tracking-widest text-accent font-bold mb-2">The piece</p>
+                <p className="text-[11px] uppercase tracking-widest text-tertiary font-bold mb-2">The piece</p>
                 <p className="text-sm leading-relaxed text-secondary">{project.note}</p>
               </div>
             )
