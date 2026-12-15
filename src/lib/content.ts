@@ -68,6 +68,8 @@ export const skills = ["HTML", "CSS", "JavaScript", "Tailwind CSS", "React.js", 
 export type Project = {
   slug: string;
   name: string;
+  // Small label shown above the title (e.g. "Graphic Design").
+  category?: string;
   what?: string;
   why?: string;
   role?: string;
@@ -126,8 +128,19 @@ export const projects: Project[] = [
     imageHeight: 506,
   },
   {
+    slug: "the-cliffs",
+    name: "The Cliffs",
+    category: "Website Design & Frontend Development",
+    image: "/images/projects/the-cliffs.webp",
+    imageAlt: "The Cliffs website hero — a clifftop house with an infinity pool overlooking the coast at sunset",
+    imageWidth: 1822,
+    imageHeight: 891,
+    liveUrl: "https://made-by-umar.netlify.app",
+  },
+  {
     slug: "logo-design-project",
     name: "Logo Design Project",
+    category: "Graphic Design",
     image: "/images/projects/logo-design.webp",
     imageAlt: "Umar Akram monogram logo, business card, and brand mark presentation",
     imageWidth: 1254,

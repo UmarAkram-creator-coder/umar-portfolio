@@ -5,7 +5,7 @@ import { ProjectCard } from "./ProjectCard";
 import { RevealOnScroll } from "@/components/motion/RevealOnScroll";
 
 export function Work() {
-  const [first, second, third] = projects;
+  const [first, second, third, fourth] = projects;
 
   return (
     <section id="work" aria-labelledby="work-heading" className="border-y border-subtle bg-elevated text-primary">
@@ -39,7 +39,12 @@ export function Work() {
           {second && <ProjectCard project={second} index={1} />}
           {third && (
             <div className="lg:col-span-2">
-              <ProjectCard project={third} index={2} featured />
+              <ProjectCard project={third} index={2} wide />
+            </div>
+          )}
+          {fourth && (
+            <div className="lg:col-span-2">
+              <ProjectCard project={fourth} index={3} featured />
             </div>
           )}
         </div>

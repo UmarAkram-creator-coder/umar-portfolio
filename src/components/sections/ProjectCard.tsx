@@ -41,10 +41,14 @@ export function ProjectCard({
   project,
   index,
   featured = false,
+  wide = false,
 }: {
   project: Project;
   index: number;
   featured?: boolean;
+  // A full-row card that isn't the featured closer. Only changes the image
+  // `sizes` hint, so Next serves a file big enough for the wider plate.
+  wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const isCaseStudy = Boolean(project.what);
@@ -54,10 +58,11 @@ export function ProjectCard({
   const cardDelay = 0.1 + index * 0.1;
 
   // Deliberate three-tier scale across the Work section: the featured piece
-  // (index 2) is the largest as the section's closing statement; Project 01
+  // (the last card) is the largest as the section's closing statement; Project 01
   // (index 0) is next, carrying the strongest presence of the side-by-side
   // pair; Project 02 (index 1) steps down a size, giving the two-column
-  // spread real hierarchy instead of two identically-weighted items.
+  // spread real hierarchy instead of two identically-weighted items. Any other
+  // non-featured card (e.g. the full-width Project 03) takes Project 01's tier.
   const numeralSize = featured
     ? "text-7xl md:text-9xl"
     : index === 1
@@ -93,8 +98,8 @@ export function ProjectCard({
               heading block so the hit area matches what lights up. */}
           <div className={`flex items-start gap-2 pt-2 md:pt-4 ${linked ? "group/title" : ""}`}>
             <div className="transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] pointer-fine:group-hover:translate-x-[4px]">
-              {!isCaseStudy && (
-                <p className="text-xs uppercase tracking-widest text-accent font-bold mb-1">Graphic Design</p>
+              {project.category && (
+                <p className="text-xs uppercase tracking-widest text-tertiary font-bold mb-1">{project.category}</p>
               )}
               <h3
                 className={`relative inline-block font-black uppercase tracking-tight balance leading-none text-primary ${titleSize}`}
@@ -164,12 +169,15 @@ export function ProjectCard({
                 fill
                 // Featured card is capped at max-w-[640px] above, so it never needs more
                 // than 640 CSS px; declaring 1200px made Next serve ~4x the pixels.
-                // Half-width cards only pair up from lg (see Work.tsx); below
-                // that they are full width.
+                // A wide card spans the Container's content box: max 1400px
+                // minus md:px-12 on each side = 1304px. Half-width cards only
+                // pair up from lg (see Work.tsx); below that they are full width.
                 sizes={
                   featured
                     ? "(min-width: 768px) 640px, 100vw"
-                    : "(min-width: 1024px) 600px, (min-width: 768px) calc(100vw - 96px), 100vw"
+                    : wide
+                      ? "(min-width: 1400px) 1304px, (min-width: 768px) calc(100vw - 96px), 100vw"
+                      : "(min-width: 1024px) 600px, (min-width: 768px) calc(100vw - 96px), 100vw"
                 }
                 className="object-contain"
               />
