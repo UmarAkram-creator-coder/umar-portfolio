@@ -88,25 +88,32 @@
 }
 
 /* ---------------------------------------------------------------------------
-   LIGHT — designed against a neutral off-white, not derived from the dark
-   palette. The greys are true neutrals (no warm cast) and separation between
-   surfaces comes from borders rather than fills, the way #FAFAFA/#FFFFFF
-   pairings have to work: the two differ by ~2% luminance, so a border is what
-   actually delineates an elevated surface.
+   LIGHT — a warm ivory editorial palette, designed on its own rather than
+   derived from the dark one. The page is ivory (#F3F0E8) and the alternating
+   bands and raised surfaces sit one step deeper on sand (#EAE6DC). Every grey
+   carries the same warm cast. Borders are solid tones from that family, so
+   they read as part of the paper rather than as grey lines on top of it.
+
+   Two spec'd values were nudged to clear the 4.5:1 AA floor on BOTH surfaces,
+   the same way the dark theme's tertiary grey was:
+   - accent #D62828 measures 4.40:1 / 4.02:1; #C42222 is 5.12:1 / 4.68:1.
+   - muted text #77736B measures 4.14:1 / 3.79:1; the label tier uses #6A665E
+     (5.02:1 / 4.59:1), and body copy keeps its own darker tier, #57534C
+     (6.71:1 / 6.13:1), so body text still outranks labels.
 --------------------------------------------------------------------------- */
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-canvas: #fafafa;
-  --bg-elevated: #ffffff;
+  --bg-canvas: #f3f0e8;
+  --bg-elevated: #eae6dc;
 
-  --text-primary: #0a0a0a;
+  --text-primary: #171717;
   --text-primary-hover: #000000;
-  --text-secondary: #525252;
-  --text-tertiary: #737373;
+  --text-secondary: #57534c;
+  --text-tertiary: #6a665e;
 
-  --border-subtle: rgba(0, 0, 0, 0.06);
-  --border-strong: rgba(0, 0, 0, 0.12);
+  --border-subtle: #d9d5cb;
+  --border-strong: #c8c3b7;
 
   --accent: #c42222;
   --accent-hover: #b91c1c;
@@ -115,23 +122,25 @@
   /* White on the red is intentional (buttons, skip link, selection): 5.83:1. */
   --on-accent: #ffffff;
 
-  /* Opaque, and one step above the page rather than a 2% tint. Two jobs:
-     it gives the frame real structural presence against #FAFAFA, and it gives
-     the wordmark something solid to run behind - at 2% the trailing "M" ghosted
-     straight through the frame, reading as neither overlap nor separation.
+  /* Opaque, one surface step off the page rather than a 2% tint. Two jobs:
+     the portrait cut-out is transparent, so this is the frame's fill and gives
+     it real structural presence; and it gives the wordmark something solid to
+     run behind - at 2% the trailing "M" ghosted straight through the frame,
+     reading as neither overlap nor separation. It uses the sand surface rather
+     than white, which would be the one stark white block on the ivory page.
      Dark mode keeps its translucent wash, where the near-black "M" on a
      near-black ground never created that conflict. */
-  --portrait-wash: #ffffff;
+  --portrait-wash: var(--bg-elevated);
   --portrait-border: 1.5px solid rgba(0, 0, 0, 0.15);
   --portrait-glow: 0 0 40px 8px var(--accent-glow);
   --portrait-glow-hover: 0 0 52px 12px var(--accent-glow);
-  /* 6px reads as a speck on a near-white ground; 8px plus a slow halo reads as
+  /* 6px reads as a speck on a pale ground; 8px plus a slow halo reads as
      a live status indicator. */
   --status-dot-size: 8px;
 
   --grid-opacity: 0.04;
   --noise-opacity: 0.025;
-  /* The hero's red bloom is a dark-mode device: on #FAFAFA it reads as a pink
+  /* The hero's red bloom is a dark-mode device: on the pale ground it reads as a pink
      smudge rather than depth, so light mode gets its depth from the portrait's
      own glow and border instead. */
   --hero-glow-opacity: 0;
@@ -180,7 +189,7 @@ button:focus-visible,
    network request and nothing to rasterize at build time. Fixed 160px tile
    keeps the grain the same physical size regardless of element size, and
    like .bg-grid it is a background-image, so it costs nothing to scroll past.
-   Lighter in light mode, where grain on a near-white ground reads as dirt
+   Lighter in light mode, where grain on a pale ground reads as dirt
    well before it reads as texture. */
 .bg-noise {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
