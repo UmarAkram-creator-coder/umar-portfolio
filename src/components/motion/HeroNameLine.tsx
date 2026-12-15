@@ -17,10 +17,11 @@ const LETTER_STAGGER = 0.03;
  * than a fixed 40px, so it stays proportional at every clamp() size instead of
  * looking violent on mobile and timid at 240px.
  *
- * Exactly one glyph per composition may carry the accent rule (`accentIndex`)
- * — the hero's single permitted use of red in the wordmark. It draws itself in
- * after the last letter has landed rather than arriving with it, so it reads as
- * a deliberate editorial mark rather than part of the type.
+ * Exactly one glyph per composition may carry the accent rule (`accentIndex`).
+ * It draws itself in after the last letter has landed rather than arriving
+ * with it, so it reads as a deliberate editorial mark rather than part of the
+ * type. A whole line can also be tinted via `className` (the hero sets the
+ * last name in `text-accent`); the rule keeps its own --accent-fill colour.
  */
 export function HeroNameLine({
   text,
@@ -28,6 +29,7 @@ export function HeroNameLine({
   duration = 0.55,
   accentIndex,
   accentDuration = 0.4,
+  className,
 }: {
   text: string;
   delay?: number;
@@ -35,9 +37,11 @@ export function HeroNameLine({
   /** Index of the single glyph that gets the thin accent rule beneath it. */
   accentIndex?: number;
   accentDuration?: number;
+  /** Extra classes for the line, e.g. a text colour token. */
+  className?: string;
 }) {
   return (
-    <span className="block whitespace-nowrap">
+    <span className={`block whitespace-nowrap ${className ?? ""}`}>
       {[...text].map((char, i) => (
         <span
           key={`${char}-${i}`}

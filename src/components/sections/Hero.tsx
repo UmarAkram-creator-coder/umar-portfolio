@@ -151,9 +151,10 @@ export function Hero() {
     return () => window.clearTimeout(t);
   }, []);
 
-  // The wordmark's one accent: a thin rule under the "R" of the last line
-  // (AKRAM today). Derived rather than hardcoded so it survives a change to
-  // identity.name; with no "R" there is simply no rule.
+  // The wordmark's accent rule: a thin line under the "R" of the last line
+  // (AKRAM today), which is itself set in text-accent. Derived rather than
+  // hardcoded so it survives a change to identity.name; with no "R" there is
+  // simply no rule.
   const accentIndex = (lastName || firstName).toUpperCase().indexOf("R");
 
   const gridX = useTransform(depth.x, [-0.5, 0.5], [2.5, -2.5]);
@@ -250,6 +251,7 @@ export function Hero() {
                     duration={HERO.lastName.duration}
                     accentIndex={accentIndex}
                     accentDuration={HERO.accentRule.duration}
+                    className="text-accent"
                   />
                 </>
               )}
